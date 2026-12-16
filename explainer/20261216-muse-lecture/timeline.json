@@ -1,0 +1,390 @@
+[
+  {
+    "id": "s01",
+    "start": 0,
+    "dur": 3,
+    "audio": null,
+    "adur": 0,
+    "clip": null,
+    "clip_audio": false
+  },
+  {
+    "id": "s02",
+    "start": 3,
+    "dur": 9.63,
+    "adur": 0,
+    "clip": null,
+    "clip_audio": false
+  },
+  {
+    "id": "s03",
+    "start": 12.63,
+    "dur": 5.45,
+    "adur": 0,
+    "clip": null,
+    "clip_audio": false
+  },
+  {
+    "id": "s04",
+    "start": 18.080000000000002,
+    "dur": 10.95,
+    "adur": 0,
+    "clip": null,
+    "clip_audio": false
+  },
+  {
+    "id": "s05",
+    "start": 29.03,
+    "dur": 7.87,
+    "adur": 0,
+    "clip": null,
+    "clip_audio": false
+  },
+  {
+    "id": "s06",
+    "start": 36.9,
+    "dur": 8.31,
+    "adur": 0,
+    "clip": null,
+    "clip_audio": false
+  },
+  {
+    "id": "s07",
+    "start": 45.209999999999994,
+    "dur": 9.96,
+    "adur": 0,
+    "clip": null,
+    "clip_audio": false
+  },
+  {
+    "id": "s08",
+    "start": 55.169999999999995,
+    "dur": 6.77,
+    "adur": 0,
+    "clip": null,
+    "clip_audio": false
+  },
+  {
+    "id": "s09",
+    "start": 61.94,
+    "dur": 2.5,
+    "audio": null,
+    "adur": 0,
+    "clip": null,
+    "clip_audio": false
+  },
+  {
+    "id": "s10",
+    "start": 64.44,
+    "dur": 14,
+    "adur": 0,
+    "clip": null,
+    "clip_audio": false
+  },
+  {
+    "id": "s11",
+    "start": 78.44,
+    "dur": 8.64,
+    "adur": 0,
+    "clip": null,
+    "clip_audio": false
+  },
+  {
+    "id": "s12",
+    "start": 87.08,
+    "dur": 14,
+    "adur": 0,
+    "clip": null,
+    "clip_audio": false
+  },
+  {
+    "id": "s13",
+    "start": 101.08,
+    "dur": 14,
+    "adur": 0,
+    "clip": null,
+    "clip_audio": false
+  },
+  {
+    "id": "s14",
+    "start": 115.08,
+    "dur": 14,
+    "adur": 0,
+    "clip": null,
+    "clip_audio": false
+  },
+  {
+    "id": "s15",
+    "start": 129.07999999999998,
+    "dur": 7.21,
+    "adur": 0,
+    "clip": null,
+    "clip_audio": false
+  },
+  {
+    "id": "s16",
+    "start": 136.29,
+    "dur": 6.55,
+    "adur": 0,
+    "clip": null,
+    "clip_audio": false
+  },
+  {
+    "id": "s17",
+    "start": 142.84,
+    "dur": 2.5,
+    "audio": null,
+    "adur": 0,
+    "clip": null,
+    "clip_audio": false
+  },
+  {
+    "id": "s18",
+    "start": 145.34,
+    "dur": 6.55,
+    "adur": 0,
+    "clip": null,
+    "clip_audio": false
+  },
+  {
+    "id": "s19",
+    "start": 151.89000000000001,
+    "dur": 12,
+    "adur": 0,
+    "clip": null,
+    "clip_audio": false
+  },
+  {
+    "id": "s20",
+    "start": 163.89000000000001,
+    "dur": 14,
+    "adur": 0,
+    "clip": null,
+    "clip_audio": false
+  },
+  {
+    "id": "s21",
+    "start": 177.89000000000001,
+    "dur": 14,
+    "adur": 0,
+    "clip": null,
+    "clip_audio": false
+  },
+  {
+    "id": "s22",
+    "start": 191.89000000000001,
+    "dur": 12,
+    "adur": 0,
+    "clip": null,
+    "clip_audio": false
+  },
+  {
+    "id": "s23",
+    "start": 203.89000000000001,
+    "dur": 6,
+    "adur": 0,
+    "clip": null,
+    "clip_audio": false
+  },
+  {
+    "id": "s24",
+    "start": 209.89000000000001,
+    "dur": 16,
+    "adur": 0,
+    "clip": null,
+    "clip_audio": false
+  },
+  {
+    "id": "s25",
+    "start": 225.89000000000001,
+    "dur": 16,
+    "adur": 0,
+    "clip": null,
+    "clip_audio": false
+  },
+  {
+    "id": "s26",
+    "start": 241.89000000000001,
+    "dur": 11.72,
+    "adur": 0,
+    "clip": null,
+    "clip_audio": false
+  },
+  {
+    "id": "s27",
+    "start": 253.61,
+    "dur": 6.77,
+    "adur": 0,
+    "clip": null,
+    "clip_audio": false
+  },
+  {
+    "id": "s28",
+    "start": 260.38,
+    "dur": 2.5,
+    "audio": null,
+    "adur": 0,
+    "clip": null,
+    "clip_audio": false
+  },
+  {
+    "id": "s29",
+    "start": 262.88,
+    "dur": 7.87,
+    "adur": 0,
+    "clip": null,
+    "clip_audio": false
+  },
+  {
+    "id": "s30",
+    "start": 270.75,
+    "dur": 12,
+    "adur": 0,
+    "clip": null,
+    "clip_audio": false
+  },
+  {
+    "id": "s31",
+    "start": 282.75,
+    "dur": 16,
+    "adur": 0,
+    "clip": null,
+    "clip_audio": false
+  },
+  {
+    "id": "s32",
+    "start": 298.75,
+    "dur": 16,
+    "adur": 0,
+    "clip": null,
+    "clip_audio": false
+  },
+  {
+    "id": "s33",
+    "start": 314.75,
+    "dur": 16,
+    "adur": 0,
+    "clip": null,
+    "clip_audio": false
+  },
+  {
+    "id": "s34",
+    "start": 330.75,
+    "dur": 10.29,
+    "adur": 0,
+    "clip": null,
+    "clip_audio": false
+  },
+  {
+    "id": "s35",
+    "start": 341.04,
+    "dur": 4.79,
+    "adur": 0,
+    "clip": null,
+    "clip_audio": false
+  },
+  {
+    "id": "s36",
+    "start": 345.83000000000004,
+    "dur": 16,
+    "adur": 0,
+    "clip": null,
+    "clip_audio": false
+  },
+  {
+    "id": "s37",
+    "start": 361.83000000000004,
+    "dur": 12,
+    "adur": 0,
+    "clip": null,
+    "clip_audio": false
+  },
+  {
+    "id": "s38",
+    "start": 373.83000000000004,
+    "dur": 14,
+    "adur": 0,
+    "clip": null,
+    "clip_audio": false
+  },
+  {
+    "id": "s39",
+    "start": 387.83000000000004,
+    "dur": 16,
+    "adur": 0,
+    "clip": null,
+    "clip_audio": false
+  },
+  {
+    "id": "s40",
+    "start": 403.83000000000004,
+    "dur": 14,
+    "adur": 0,
+    "clip": null,
+    "clip_audio": false
+  },
+  {
+    "id": "s41",
+    "start": 417.83000000000004,
+    "dur": 10.18,
+    "adur": 0,
+    "clip": null,
+    "clip_audio": false
+  },
+  {
+    "id": "s42",
+    "start": 428.01000000000005,
+    "dur": 5.01,
+    "adur": 0,
+    "clip": null,
+    "clip_audio": false
+  },
+  {
+    "id": "s43",
+    "start": 433.02000000000004,
+    "dur": 7.1,
+    "adur": 0,
+    "clip": null,
+    "clip_audio": false
+  },
+  {
+    "id": "s44",
+    "start": 440.12000000000006,
+    "dur": 8.97,
+    "adur": 0,
+    "clip": null,
+    "clip_audio": false
+  },
+  {
+    "id": "s45",
+    "start": 449.0900000000001,
+    "dur": 9.41,
+    "adur": 0,
+    "clip": null,
+    "clip_audio": false
+  },
+  {
+    "id": "s46",
+    "start": 458.5000000000001,
+    "dur": 9.41,
+    "adur": 0,
+    "clip": null,
+    "clip_audio": false
+  },
+  {
+    "id": "s47",
+    "start": 467.91000000000014,
+    "dur": 6.11,
+    "adur": 0,
+    "clip": null,
+    "clip_audio": false
+  },
+  {
+    "id": "s48",
+    "start": 474.02000000000015,
+    "dur": 5.78,
+    "adur": 0,
+    "clip": null,
+    "clip_audio": false
+  }
+]

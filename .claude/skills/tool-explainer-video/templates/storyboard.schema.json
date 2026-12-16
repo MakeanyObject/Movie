@@ -42,7 +42,7 @@
             "enum": ["hook", "definition", "agenda", "intro_self", "differentiator", "background", "setup", "problem", "delegate", "prompt", "demo", "result", "tip", "caution", "compare", "conclusion", "cta", "outro", "chapter_card"]
           },
           "template": {
-            "enum": ["T01", "T02", "T03", "T04", "T05", "T06", "T07", "T08", "T09", "T10", "T11", "T12", "T13", "T14", "T15", "T16"]
+            "enum": ["T01", "T02", "T03", "T04", "T05", "T06", "T07", "T08", "T09", "T10", "T11", "T12", "T13", "T14", "T15", "T16", "CLIP"]
           },
           "narration": { "type": "string", "description": "TTS로 읽을 문장. 챕터 카드 등 무음 장면은 빈 문자열." },
           "on_screen": { "type": "object", "description": "템플릿별 파라미터 (visual-system.md §2)" },

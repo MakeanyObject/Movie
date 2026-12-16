@@ -45,8 +45,12 @@ const timeline = sb.scenes.map((s) => {
   const adur = audio ? probe(audio) : 0;
   if (s.narration && !audio) console.warn(`! ${s.id}: 나레이션 오디오 없음 → 글자수로 추정`);
   const est = s.narration ? s.narration.length * 0.11 : 0;
-  const dur = Math.max(s.min_duration || 0, (audio ? adur : est) + (s.narration ? HEAD + TAIL : 0), 1.5);
-  const item = { id: s.id, start: cursor, dur: +dur.toFixed(3), audio, adur };
+  // CLIP: 외부 도구(Motion Reel·Remotion·HyperFrames)가 만든 완성 클립을 전체 화면으로 그대로 씀
+  const clip = s.template === 'CLIP' ? path.resolve(work, s.clip) : null;
+  if (clip && !fs.existsSync(clip)) throw new Error(`${s.id}: 클립 없음 ${s.clip}`);
+  const cdur = clip ? probe(clip) : 0;
+  const dur = Math.max(s.min_duration || 0, cdur, (audio ? adur : est) + (s.narration ? HEAD + TAIL : 0), 1.5);
+  const item = { id: s.id, start: cursor, dur: +dur.toFixed(3), audio, adur, clip, clip_audio: !!(clip && s.clip_audio) };
   cursor += dur;
   return item;
 });
@@ -66,6 +70,21 @@ const absAssets = (obj) => JSON.parse(JSON.stringify(obj), (k, v) =>
 for (const [i, s] of sb.scenes.entries()) {
   if (ONLY && s.id !== ONLY) continue;
   const tl = timeline[i];
+  if (tl.clip) {
+    const fit = 'scale=1920:1080:force_original_aspect_ratio=decrease,pad=1920:1080:(ow-iw)/2:(oh-ih)/2:color=black,setsar=1';
+    if (PREVIEW) {
+      const pt = Math.min(tl.dur - 0.1, Math.max(1, tl.dur * 0.5));
+      await run('ffmpeg', ['-y', '-loglevel', 'error', '-ss', String(pt), '-i', tl.clip, '-frames:v', '1', '-vf', fit, path.join(work, 'preview', `${s.id}.png`)]);
+      console.log(`preview ${s.id} (clip)`);
+      continue;
+    }
+    const out = path.join(work, 'scenes', `${s.id}.mp4`);
+    if (REUSE && fs.existsSync(out)) { console.log(`reuse ${s.id}`); continue; }
+    await run('ffmpeg', ['-y', '-loglevel', 'error', '-i', tl.clip, '-an', '-vf', `${fit},fps=${FPS},tpad=stop_mode=clone:stop_duration=${tl.dur}`,
+      '-t', String(tl.dur), '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '18', '-pix_fmt', 'yuv420p', out]);
+    console.log(`scene ${s.id} ${tl.dur.toFixed(2)}s (clip)`);
+    continue;
+  }
   await page.evaluate(([scene, opts]) => window.renderScene(scene, opts), [absAssets(s), {
     duration: tl.dur, theme: meta.theme, presenter_mode: meta.presenter_mode,
     pip_image: meta.pip_image ? 'file://' + path.join(work, meta.pip_image) : undefined,
@@ -128,7 +147,12 @@ const segs = [];
 for (const tl of timeline) {
   const seg = path.join(work, 'seg', `${tl.id}.mp4`);
   const v = path.join(work, 'scenes', `${tl.id}.mp4`);
-  const a = tl.audio
+  const narr = `aresample=48000,adelay=${Math.round(HEAD * 1000)}:all=1,apad,atrim=0:${tl.dur}`;
+  const a = tl.clip_audio && tl.audio
+    ? ['-i', tl.audio, '-i', tl.clip, '-filter_complex', `[1:a]${narr}[n];[2:a]aresample=48000,apad,atrim=0:${tl.dur}[c];[n][c]amix=inputs=2:duration=first:normalize=0[a]`]
+    : tl.clip_audio
+    ? ['-i', tl.clip, '-filter_complex', `[1:a]aresample=48000,apad,atrim=0:${tl.dur}[a]`]
+    : tl.audio
     ? ['-i', tl.audio, '-filter_complex', `[1:a]aresample=48000,adelay=${Math.round(HEAD * 1000)}:all=1,apad,atrim=0:${tl.dur}[a]`]
     : ['-f', 'lavfi', '-t', String(tl.dur), '-i', 'anullsrc=r=48000:cl=stereo', '-filter_complex', '[1:a]anull[a]'];
   await run('ffmpeg', ['-y', '-loglevel', 'error', '-i', v, ...a, '-map', '0:v', '-map', '[a]', '-c:v', 'copy', '-c:a', 'aac', '-ar', '48000', '-ac', '2', '-b:a', '192k', '-t', String(tl.dur), seg]);
@@ -171,7 +195,7 @@ fs.writeFileSync(path.join(work, 'subs.srt'), srt);
 
 // 5) 최종: (BGM 덕킹) + 자막 번인
 const fontsdir = path.join(HERE, 'fonts');
-const subsFilter = `subtitles=${path.join(work, 'subs.srt')}:fontsdir=${fontsdir}:force_style='FontName=Pretendard,Bold=1,FontSize=17,PrimaryColour=&H00FFFFFF,OutlineColour=&H00000000,BorderStyle=3,Outline=1,Shadow=0,BackColour=&H99000000,MarginV=40'`;
+const subsFilter = !srt ? 'null' : `subtitles=${path.join(work, 'subs.srt')}:fontsdir=${fontsdir}:force_style='FontName=Pretendard,Bold=1,FontSize=17,PrimaryColour=&H00FFFFFF,OutlineColour=&H00000000,BorderStyle=3,Outline=1,Shadow=0,BackColour=&H99000000,MarginV=40'`;
 const bgm = ['mp3', 'wav', 'm4a'].map((e) => path.join(work, 'assets', `bgm.${e}`)).find((f) => fs.existsSync(f));
 const BGV = meta.bgm_volume ?? 0.12;          // 나레이션 구간 BGM 크기
 const BOOST = meta.bgm_boost_volume ?? 0.45;  // 챕터 카드(bgm_boost) 구간 크기

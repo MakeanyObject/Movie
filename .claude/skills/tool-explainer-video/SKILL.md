@@ -87,14 +87,18 @@ cp .claude/skills/tool-explainer-video/assets/bgm_light_electronic.mp3 <workdir>
 - 60초 기준 렌더 약 2분(1920×1080, 30fps)
 - 검증 이력: `explainer/20261216-test-60s/` (60.5초 시험 영상)
 
-### 도구 역할 분담
+### 도구 역할 분담 (상세: `references/toolchain.md`)
 
-| 도구 | 역할 | 상태 |
-|---|---|---|
-| ffmpeg | 인코딩·오디오 합성·덕킹·자막 번인·음량(-14 LUFS) | ✅ 기본 설치 |
-| Whisper (faster-whisper `small`) | 나레이션 실제 타이밍 측정 → 자막 싱크. 화면 텍스트는 대본 사용 | ✅ `align.py` |
-| 자체 렌더러 (`renderer/`) | 이 포맷 전용 템플릿 16종 — 해설 영상 본편 기본 | ✅ |
-| HyperFrames (`/hyperframes` 스킬) | 템플릿에 없는 고급 모션(차트·지도·키네틱 타이포·3D·트랜지션) 장면을 따로 만들 때. 결과 MP4는 T08 `video`로 넣거나 장면으로 이어붙임 | ✅ CLI 0.10.46 + 스킬 |
+| 층 | 도구 | 맡는 것 | 분량 |
+|---|---|---|---|
+| 뼈대 | 자체 렌더러 (`renderer/`) | 나레이션 맞춤 본편 카드 T01~T16, 데모, 챕터 카드 | 80~90% |
+| 브랜드 순간 | Motion Reel (`/motion-reel:motion-reel`) | 콜드오픈 훅 · 타이틀 스팅 · 엔딩 스팅 (3D·비트) | 3개 이하 · 25초 이하 |
+| 정보 강조 | Remotion (`/remotion:*`) | 데이터 차트 · 비교 애니메이션 · 지도 · 인용 키네틱 타이포 | 4개 이하 · 각 5~15초 |
+| 예비 | HyperFrames (`/hyperframes`) | Remotion이 막힐 때만 | 기본 0 |
+| 합성 | ffmpeg + Whisper | 이어붙이기 · BGM 덕킹 · 자막 싱크/번인 · -14 LUFS | 1회 |
+
+- 외부 클립은 스토리보드에 `"template": "CLIP", "clip": "assets/clips/…mp4"`로 넣는다 (전체 화면, 나레이션 얹기 가능).
+- 외부 클립에는 음악을 넣지 않는다(BGM은 본편 한 곡). 디자인 토큰은 `visual-system.md` §1을 그대로 넘긴다.
 
 ## 5. 참고 파일
 
@@ -103,6 +107,7 @@ cp .claude/skills/tool-explainer-video/assets/bgm_light_electronic.mp3 <workdir>
 | `references/format-analysis.md` | 레퍼런스 3편 장면 분석 · 공통점/차이점 |
 | `references/script-formula.md` | 구성 타입 3종 골격, 비트별 대본 공식, 훅/전환 문구 뱅크 |
 | `references/visual-system.md` | 디자인 토큰, 장면 템플릿 카탈로그(T01~T16), 모션 규칙 |
+| `references/toolchain.md` | 도구 역할 분담, 외부 클립 규격, 10분 에피소드 구성표 |
 | `references/pipeline.md` | 도구·명령어(TTS, Playwright 렌더, ffmpeg), QA 체크리스트 |
 | `templates/storyboard.schema.json` | 스토리보드 JSON 스키마 |
 | `templates/storyboard.example.json` | 60초 데모 스토리보드 예시 |

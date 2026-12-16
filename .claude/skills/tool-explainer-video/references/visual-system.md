@@ -37,6 +37,7 @@
 | T14 | `counter` | 숫자 롤링 0→N | `from`, `to`, `unit`, `label` |
 | T15 | `gauge_chart` | 게이지/막대/도넛 | `type`, `values[]` |
 | T16 | `chapter_divider` | 다크 `CHAPTER 0N` + CONTENTS 목록(완료 ✓, 현재 빨강) | `index`, `title`, `contents[]` |
+| CLIP | `external_clip` | Motion Reel·Remotion 등 외부 도구 완성 클립을 전체 화면으로 (`toolchain.md`) | `clip`, `clip_audio` |
 
 ### 진행자 오버레이 (전 템플릿 공통 옵션)
 | 모드 | 규칙 |

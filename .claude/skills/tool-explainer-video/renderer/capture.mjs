@@ -2,8 +2,9 @@
 /* 웹 화면 자동 녹화 → MP4 (T08 screen_window 에 넣을 소스)
  *
  * 사용법: node capture.mjs <actions.json> <out.mp4>
- *        node capture.mjs --login <profile_dir> <url>   // 로그인 1회: 창이 뜨면 사람이 직접 로그인 후 창을 닫는다
+ *        node capture.mjs --login <profile_dir> <url> [chrome]   // 로그인 1회: 창이 뜨면 사람이 직접 로그인 후 창을 닫는다
  *   actions.json 에 "profile": "<profile_dir>" 를 주면 그 로그인 상태로 녹화한다.
+ *   "channel": "chrome" 이면 설치된 Chrome 사용(로그인 차단 회피), "headless": false 면 창을 띄워 녹화.
  *   (--login 은 화면이 있는 사용자 PC에서 실행. 비밀번호는 Claude에게 주지 않는다)
  *
  * actions.json 예:
@@ -35,18 +36,20 @@ import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import os from 'node:os';
+import { pathToFileURL } from 'node:url';
 
 const { chromium } = createRequire(import.meta.url)('playwright');
 if (process.argv[2] === '--login') {
   const [, , , dir, url] = process.argv;
-  const c = await chromium.launchPersistentContext(path.resolve(dir), { headless: false, viewport: null });
+  const channel = process.argv[5]; // 선택: 'chrome' = 설치된 Chrome 사용
+  const c = await chromium.launchPersistentContext(path.resolve(dir), { headless: false, viewport: null, ...(channel ? { channel } : {}) });
   const p = c.pages()[0] || await c.newPage();
   await p.goto(url);
   console.log('브라우저에서 로그인한 뒤 창을 닫으세요. 로그인 상태가 저장됩니다.');
   await new Promise((r) => c.on('close', r));
   process.exit(0);
 }
-const [specPath, outPath] = process.argv.slice(2);
+let [specPath, outPath] = process.argv.slice(2);
 if (!specPath || !outPath) { console.error('usage: node capture.mjs <actions.json> <out.mp4>'); process.exit(1); }
 const spec = JSON.parse(fs.readFileSync(specPath, 'utf8'));
 const vp = spec.viewport || { width: 1500, height: 696 };
@@ -65,7 +68,7 @@ const CURSOR = `(() => { if (document.getElementById('__cur')) return;
 const ctxOpts = { viewport: vp, deviceScaleFactor: 1, recordVideo: { dir: tmp, size: vp } };
 let browser = null, ctx;
 if (spec.profile) {
-  ctx = await chromium.launchPersistentContext(path.resolve(path.dirname(specPath), spec.profile), { headless: spec.headless ?? true, ...ctxOpts });
+  ctx = await chromium.launchPersistentContext(path.resolve(path.dirname(specPath), spec.profile), { headless: spec.headless ?? true, ...(spec.channel ? { channel: spec.channel } : {}), ...ctxOpts });
 } else {
   browser = await chromium.launch();
   ctx = await browser.newContext({ ...ctxOpts, ...(spec.storage_state ? { storageState: spec.storage_state } : {}) });
@@ -75,7 +78,7 @@ const T0 = Date.now();
 const log = [];
 const shotDir = path.join(path.dirname(path.resolve(outPath)), 'shots');
 const pct = (b) => b && { x: +(b.x / vp.width * 100).toFixed(1), y: +(b.y / vp.height * 100).toFixed(1), w: +(b.width / vp.width * 100).toFixed(1), h: +(b.height / vp.height * 100).toFixed(1) };
-const url = /^https?:|^file:/.test(spec.url) ? spec.url : 'file://' + path.resolve(path.dirname(specPath), spec.url);
+const url = /^https?:|^file:/.test(spec.url) ? spec.url : pathToFileURL(path.resolve(path.dirname(specPath), spec.url)).href;
 await page.goto(url, { waitUntil: 'load' });
 await page.evaluate(CURSOR);
 
@@ -116,8 +119,14 @@ const video = page.video();
 await ctx.close();
 if (browser) await browser.close();
 const webm = await video.path();
+const base = path.resolve(outPath).replace(/\.mp4$/, '');
 const r = spawnSync('ffmpeg', ['-y', '-loglevel', 'error', '-i', webm, '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '18', '-pix_fmt', 'yuv420p', '-r', '30', path.resolve(outPath)], { stdio: 'inherit' });
+if (r.error || r.status !== 0) {
+  // ffmpeg 가 없으면(예: Windows 기본 상태) webm 그대로 저장 → 편집 쪽에서 변환
+  outPath = path.resolve(outPath).replace(/\.mp4$/, '') + '.webm';
+  fs.copyFileSync(webm, outPath);
+  console.warn('! ffmpeg 없음 → webm 으로 저장');
+}
 fs.rmSync(tmp, { recursive: true, force: true });
-if (r.status !== 0) process.exit(r.status);
-fs.writeFileSync(path.resolve(outPath).replace(/\.mp4$/, '') + '.steps.json', JSON.stringify(log, null, 2));
+fs.writeFileSync(base + '.steps.json', JSON.stringify(log, null, 2));
 console.log(`✔ ${outPath}`);

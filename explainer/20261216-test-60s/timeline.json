@@ -56,15 +56,22 @@
     "adur": 6.9
   },
   {
-    "id": "s09",
+    "id": "s11",
     "start": 46.477166999999994,
+    "dur": 10.998,
+    "audio": "/home/user/Movie/explainer/20261216-test-60s/audio/s11.wav",
+    "adur": 10.4985
+  },
+  {
+    "id": "s09",
+    "start": 57.475666999999994,
     "dur": 9.3,
     "audio": "/home/user/Movie/explainer/20261216-test-60s/audio/s09.wav",
     "adur": 8.8
   },
   {
     "id": "s10",
-    "start": 55.77716699999999,
+    "start": 66.775667,
     "dur": 10.1,
     "audio": "/home/user/Movie/explainer/20261216-test-60s/audio/s10.wav",
     "adur": 9.6

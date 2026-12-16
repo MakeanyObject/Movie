@@ -7,7 +7,8 @@
     "presenter_mode": "faceless",
     "theme": "light",
     "target_minutes": 1,
-    "voice_id": "375a3398-e3b4-4f91-845d-42181e352899"
+    "voice_id": "375a3398-e3b4-4f91-845d-42181e352899",
+    "bgm": "assets/bgm.mp3"
   },
   "chapters": [
     {
@@ -147,6 +148,40 @@
           {
             "icon": "bell",
             "label": "가격 내리면 폰 알림"
+          }
+        ]
+      }
+    },
+    {
+      "id": "s11",
+      "beat": "demo",
+      "template": "T08",
+      "narration": "실제로 시켜보면, 쇼핑몰 세 곳의 쿠폰 적용가까지 비교해서 최저가를 바로 찾아줘요. B몰이 제일 저렴하네요.",
+      "on_screen": {
+        "title": "모아 — 메인 채팅",
+        "video": "assets/demo.mp4",
+        "video_start": 0.3,
+        "boxes": [
+          {
+            "t": 7.4,
+            "x": 22,
+            "y": 42.5,
+            "w": 23,
+            "h": 7.5
+          }
+        ],
+        "zoom": {
+          "t": 7.0,
+          "scale": 1.5,
+          "x": 30,
+          "y": 48
+        },
+        "blur": [
+          {
+            "x": 0.5,
+            "y": 91,
+            "w": 16,
+            "h": 6
           }
         ]
       }

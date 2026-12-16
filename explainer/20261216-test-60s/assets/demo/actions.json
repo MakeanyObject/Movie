@@ -1,0 +1,12 @@
+{
+  "url": "app.html",
+  "viewport": { "width": 1500, "height": 696 },
+  "steps": [
+    { "wait": 700 },
+    { "type": "#prompt", "text": "이 니트, 쇼핑몰 2~3곳 쿠폰 적용가로 최저가 비교해줘", "delay": 45 },
+    { "click": "button" },
+    { "waitFor": ".result" },
+    { "hover": "tr.best" },
+    { "wait": 2500 }
+  ]
+}

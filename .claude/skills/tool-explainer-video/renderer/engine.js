@@ -112,8 +112,13 @@
     T08(p) {
       const boxes = (p.boxes || []).map((b) => `<div class="rbox" style="left:${b.x}%;top:${b.y}%;width:${b.w}%;height:${b.h}%" ${fx('pop', b.t ?? 1)}></div>`).join('');
       const z = p.zoom ? `data-zoom='${JSON.stringify(p.zoom)}'` : '';
-      const view = p.image ? `<img src="${esc(p.image)}" ${z} ${p.zoom ? fx('zoom', p.zoom.t ?? 1.5, 0.6) : ''}>` : `<div class="t08-ph">${esc(p.placeholder || '화면 녹화 영역')}</div>`;
-      return `<div class="layer">${macWin(p.title || '', `<div class="t08-view">${view}${boxes}</div>`, 't08-win', fx('rise', 0.1))}</div>`;
+      // video: render.mjs 가 프레임마다 #t08img 의 src 를 교체
+      const src = p.video ? '' : esc(p.image || '');
+      const view = (p.image || p.video) ? `<img id="t08img" src="${src}" ${z} ${p.zoom ? fx('zoom', p.zoom.t ?? 1.5, 0.6) : ''}>` : `<div class="t08-ph">${esc(p.placeholder || '화면 녹화 영역')}</div>`;
+      // blur: 개인정보 가림 박스 (항상 표시, 좌표는 %)
+      const blurs = (p.blur || []).map((b) => `<div class="blurbox" style="left:${b.x}%;top:${b.y}%;width:${b.w}%;height:${b.h}%"></div>`).join('');
+      const cap = p.caption ? `<div class="t08-cap" ${fx('rise', p.caption_t ?? 0.6)}>${withHighlight(p.caption, p.highlight, (p.caption_t ?? 0.6) + 0.4)}</div>` : '';
+      return `<div class="layer"><div class="col" style="gap:28px">${macWin(p.title || '', `<div class="t08-view"><div class="t08-zoomwrap">${view}${blurs}${boxes}</div></div>`, 't08-win', fx('rise', 0.1))}${cap}</div></div>`;
     },
     T09(p) {
       const typeStart = 0.5;
@@ -228,7 +233,7 @@
         case 'sweep': el.style.backgroundSize = `${p * 100}% 42%`; break;
         case 'draw': el.style.transform = `scaleX(${p})`; break;
         case 'grow': el.style.transform = `scaleY(${p})`; break;
-        case 'zoom': { const z = JSON.parse(el.dataset.zoom || '{}'); const s = 1 + ((z.scale || 1.6) - 1) * easeInOut(raw); el.style.transformOrigin = `${z.x ?? 50}% ${z.y ?? 50}%`; el.style.transform = `scale(${s})`; break; }
+        case 'zoom': { const z = JSON.parse(el.dataset.zoom || '{}'); const s = 1 + ((z.scale || 1.6) - 1) * easeInOut(raw); const tgt = el.closest('.t08-zoomwrap') || el; tgt.style.transformOrigin = `${z.x ?? 50}% ${z.y ?? 50}%`; tgt.style.transform = `scale(${s})`; break; }
         case 'type': {
           const txt = el.dataset.text || '';
           const until = parseFloat(el.dataset.until || 1e9);

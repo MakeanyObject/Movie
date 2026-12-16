@@ -73,7 +73,13 @@ for (const [i, s] of sb.scenes.entries()) {
   await page.evaluate(() => document.fonts.ready);
 
   if (PREVIEW) {
-    await page.evaluate((t) => window.seek(t), Math.min(tl.dur - 0.1, Math.max(2.5, tl.dur * 0.7)));
+    const pt = Math.min(tl.dur - 0.1, Math.max(2.5, tl.dur * 0.7));
+    if (s.on_screen?.video) {
+      const shot = path.join(work, 'preview', `${s.id}_v.jpg`);
+      await run('ffmpeg', ['-y', '-loglevel', 'error', '-ss', String((s.on_screen.video_start || 0) + pt * (s.on_screen.video_speed || 1)), '-i', path.resolve(work, s.on_screen.video), '-frames:v', '1', shot]);
+      await page.evaluate(async (src) => { const im = document.getElementById('t08img'); im.src = src; await im.decode(); }, 'file://' + shot);
+    }
+    await page.evaluate((t) => window.seek(t), pt);
     await page.screenshot({ path: path.join(work, 'preview', `${s.id}.png`) });
     console.log(`preview ${s.id}`);
     continue;
@@ -82,10 +88,30 @@ for (const [i, s] of sb.scenes.entries()) {
   const out = path.join(work, 'scenes', `${s.id}.mp4`);
   if (REUSE && fs.existsSync(out)) { console.log(`reuse ${s.id}`); continue; }
   const frames = Math.round(tl.dur * FPS);
+
+  // T08 화면녹화 영상: 프레임을 JPEG로 풀어 두고 매 프레임 <img>에 꽂는다
+  let vframes = 0, vdir = null;
+  const vsrc = s.on_screen?.video;
+  if (vsrc) {
+    vdir = path.join(work, 'vframes', s.id);
+    fs.rmSync(vdir, { recursive: true, force: true });
+    fs.mkdirSync(vdir, { recursive: true });
+    const vs = s.on_screen.video_start || 0;
+    const rate = s.on_screen.video_speed || 1;
+    await run('ffmpeg', ['-y', '-loglevel', 'error', '-ss', String(vs), '-i', path.resolve(work, vsrc),
+      '-vf', `setpts=PTS/${rate},fps=${FPS},scale=1500:696:force_original_aspect_ratio=increase,crop=1500:696`,
+      '-t', String(tl.dur + 0.5), '-q:v', '3', path.join(vdir, '%05d.jpg')]);
+    vframes = fs.readdirSync(vdir).length;
+  }
+
   const ff = spawn('ffmpeg', ['-y', '-loglevel', 'error', '-f', 'image2pipe', '-framerate', String(FPS), '-c:v', 'mjpeg', '-i', '-',
     '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '18', '-pix_fmt', 'yuv420p', '-r', String(FPS), out], { stdio: ['pipe', 'inherit', 'inherit'] });
   const done = new Promise((res, rej) => ff.on('close', (c) => (c === 0 ? res() : rej(new Error('ffmpeg ' + c)))));
   for (let f = 0; f < frames; f++) {
+    if (vframes) {
+      const fp = 'file://' + path.join(vdir, String(Math.min(f + 1, vframes)).padStart(5, '0') + '.jpg');
+      await page.evaluate(async (src) => { const im = document.getElementById('t08img'); im.src = src; await im.decode(); }, fp);
+    }
     await page.evaluate((t) => window.seek(t), f / FPS);
     const buf = await page.screenshot({ type: 'jpeg', quality: 92 });
     if (!ff.stdin.write(buf)) await new Promise((r) => ff.stdin.once('drain', r));
@@ -133,12 +159,16 @@ fs.writeFileSync(path.join(work, 'subs.srt'), srt);
 // 5) 최종: (BGM 덕킹) + 자막 번인
 const fontsdir = path.join(HERE, 'fonts');
 const subsFilter = `subtitles=${path.join(work, 'subs.srt')}:fontsdir=${fontsdir}:force_style='FontName=Pretendard,Bold=1,FontSize=17,PrimaryColour=&H00FFFFFF,OutlineColour=&H00000000,BorderStyle=3,Outline=1,Shadow=0,BackColour=&H99000000,MarginV=40'`;
-const bgm = path.join(work, 'assets', 'bgm.mp3');
+const bgm = ['mp3', 'wav', 'm4a'].map((e) => path.join(work, 'assets', `bgm.${e}`)).find((f) => fs.existsSync(f));
+const BGV = meta.bgm_volume ?? 0.12;          // 나레이션 구간 BGM 크기
+const BOOST = meta.bgm_boost_volume ?? 0.45;  // 챕터 카드(bgm_boost) 구간 크기
+const boosts = sb.scenes.map((s, i) => (s.bgm_boost ? `between(t,${timeline[i].start.toFixed(2)},${(timeline[i].start + timeline[i].dur).toFixed(2)})` : null)).filter(Boolean);
+const volExpr = boosts.length ? `if(${boosts.join('+')},${BOOST},${BGV})` : String(BGV);
 const final = path.join(work, 'final.mp4');
 const fargs = ['-y', '-loglevel', 'error', '-i', body];
-if (fs.existsSync(bgm)) {
+if (bgm) {
   fargs.push('-stream_loop', '-1', '-i', bgm, '-filter_complex',
-    `[1:a]volume=0.12[bg];[bg][0:a]sidechaincompress=threshold=0.03:ratio=8:release=400[duck];[0:a][duck]amix=inputs=2:duration=first:normalize=0,loudnorm=I=-14:TP=-1.5:LRA=11[a];[0:v]${subsFilter}[v]`,
+    `[1:a]aresample=48000,atrim=0:${cursor.toFixed(2)},volume='${volExpr}':eval=frame,afade=t=in:d=1,afade=t=out:st=${Math.max(0, cursor - 2.5).toFixed(2)}:d=2.5[bg];[bg][0:a]sidechaincompress=threshold=0.03:ratio=8:release=400[duck];[0:a][duck]amix=inputs=2:duration=first:normalize=0,loudnorm=I=-14:TP=-1.5:LRA=11[a];[0:v]${subsFilter}[v]`,
     '-map', '[v]', '-map', '[a]');
 } else {
   fargs.push('-vf', subsFilter, '-af', 'loudnorm=I=-14:TP=-1.5:LRA=11', '-map', '0:v', '-map', '0:a');

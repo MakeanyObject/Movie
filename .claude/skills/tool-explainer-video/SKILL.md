@@ -70,12 +70,15 @@ bash .claude/skills/tool-explainer-video/renderer/fetch-fonts.sh   # 최초 1회
 node .claude/skills/tool-explainer-video/renderer/render.mjs <workdir>/storyboard.json <workdir> --preview   # 장면별 PNG 미리보기
 node .claude/skills/tool-explainer-video/renderer/render.mjs <workdir>/storyboard.json <workdir>             # 최종 MP4
 node .claude/skills/tool-explainer-video/renderer/render.mjs <workdir>/storyboard.json <workdir> --reuse     # 지운 장면만 재렌더
+node .claude/skills/tool-explainer-video/renderer/capture.mjs <actions.json> <workdir>/assets/demo.mp4    # 웹 화면 자동 녹화
+cp .claude/skills/tool-explainer-video/assets/bgm_light_electronic.mp3 <workdir>/assets/bgm.mp3          # 기본 BGM
 ```
 
 | 입력 | 위치 |
 |---|---|
 | 장면 나레이션 | `<workdir>/audio/sNN.wav\|mp3` (seed_audio로 생성 → 다운로드) |
-| BGM(선택) | `<workdir>/assets/bgm.mp3` — 있으면 자동 덕킹 |
+| BGM(선택) | `<workdir>/assets/bgm.mp3` — 있으면 나레이션 아래 자동 덕킹, `bgm_boost` 장면(챕터 카드)에서 볼륨업, 끝 2.5초 페이드아웃. 기본곡: `assets/bgm_light_electronic.mp3`(120초, 밝은 일렉트로닉) |
+| 화면 녹화 | `capture.mjs`로 녹화하거나 사용자 녹화본을 `<workdir>/assets/`에 → T08 `video` |
 | 이미지 자산 | storyboard에서 `assets/...` 상대경로로 지정 |
 
 - 화면 텍스트에 **이모지 금지**(렌더 폰트에 없음) → 아이콘은 `icon` 필드 사용. 지원 아이콘: coin, plane, mail, bell, calendar, search, doc, phone, monitor, cloud, chart, spark, clock, shirt, user, check, x, bolt, gift, play, pin, heart

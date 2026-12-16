@@ -28,7 +28,7 @@
 | T05 | `numbered_pills` | `01—02—03` 필 카드, 빨간 연결선, 마지막 다크 | `items[{icon,label}]`, `dark_last` |
 | T06 | `speech_bubble` | 시청자 공감 질문 말풍선 | `text` |
 | T07 | `compare_windows` | 좌 ✕ / 우 ✓ 두 창 | `left{title,lines}`, `right{title,lines}` |
-| T08 | `screen_window` | 맥OS 창 안 화면녹화 + 레드박스·줌 | `video`, `boxes[{t,x,y,w,h}]`, `zoom[]` |
+| T08 | `screen_window` | 맥OS 창 안 화면녹화 + 레드박스·줌·블러 | `video`(또는 `image`), `video_start`, `video_speed`, `boxes[{t,x,y,w,h}]`(%), `zoom{t,scale,x,y}`, `blur[{x,y,w,h}]`(개인정보), `caption`, `title` |
 | T09 | `phone_chat` | 폰 목업: 프롬프트 타이핑 → 응답 | `prompt`, `reply`, `side_cards[]` |
 | T10 | `flow_diagram` | A → B → C 흐름/구조도 | `nodes[]`, `edges[]` |
 | T11 | `timeline` | 가로/세로 타임라인 | `events[{date,label}]` |

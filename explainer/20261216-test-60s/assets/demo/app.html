@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8">
+<style>
+@font-face { font-family: P; font-weight: 500; src: url("../../../../.claude/skills/tool-explainer-video/renderer/fonts/Pretendard-Medium.otf"); }
+@font-face { font-family: P; font-weight: 800; src: url("../../../../.claude/skills/tool-explainer-video/renderer/fonts/Pretendard-ExtraBold.otf"); }
+* { box-sizing: border-box; margin: 0; }
+body { font-family: P, sans-serif; background: #fafafa; color: #111; display: flex; height: 100vh; }
+aside { width: 260px; background: #f1f1f3; padding: 24px 18px; border-right: 1px solid #e4e4e7; }
+aside h1 { font-size: 26px; font-weight: 800; color: #2F6BFF; margin-bottom: 26px; }
+aside div { padding: 11px 14px; border-radius: 10px; font-size: 17px; color: #555; }
+aside div.on { background: #fff; color: #111; font-weight: 800; }
+aside .acct { position: absolute; bottom: 22px; font-size: 14px; color: #777; }
+main { flex: 1; display: flex; flex-direction: column; }
+#log { flex: 1; padding: 34px 60px; display: flex; flex-direction: column; gap: 18px; overflow: hidden; }
+.me { align-self: flex-end; background: #111; color: #fff; padding: 14px 20px; border-radius: 18px; font-size: 19px; font-weight: 800; max-width: 70%; }
+.ai { align-self: flex-start; background: #fff; border: 1px solid #e5e5e5; padding: 18px 22px; border-radius: 18px; font-size: 18px; max-width: 80%; }
+.status { color: #2F6BFF; font-weight: 800; font-size: 17px; }
+table { border-collapse: collapse; margin-top: 12px; font-size: 17px; }
+td, th { padding: 9px 16px; border-bottom: 1px solid #eee; text-align: left; }
+th { color: #888; font-weight: 500; }
+tr.best td { background: #FFF6D6; font-weight: 800; }
+form { display: flex; gap: 12px; padding: 18px 60px 26px; }
+#prompt { flex: 1; font: inherit; font-size: 19px; padding: 16px 22px; border-radius: 30px; border: 2px solid #ddd; outline: none; }
+button { font: inherit; font-weight: 800; font-size: 18px; padding: 0 28px; border-radius: 30px; border: 0; background: #2F6BFF; color: #fff; }
+</style></head>
+<body>
+<aside><h1>모아</h1><div class="on">메인 채팅</div><div>예약된 작업</div><div>라이브러리</div>
+  <div class="acct" id="acct">hong.gildong@example.com</div></aside>
+<main>
+  <div id="log"><div class="ai">무엇을 도와드릴까요?</div></div>
+  <form id="f"><input id="prompt" placeholder="모아에게 맡길 일을 적어주세요"><button>보내기</button></form>
+</main>
+<script>
+document.getElementById('f').onsubmit = (e) => {
+  e.preventDefault();
+  const log = document.getElementById('log'), q = document.getElementById('prompt').value;
+  log.insertAdjacentHTML('beforeend', `<div class="me">${q}</div><div class="ai"><span class="status" id="st">쇼핑몰 2곳을 확인하고 있어요…</span></div>`);
+  document.getElementById('prompt').value = '';
+  setTimeout(() => document.getElementById('st').textContent = '쿠폰 적용가를 계산하고 있어요…', 1200);
+  setTimeout(() => {
+    document.getElementById('st').parentElement.innerHTML = `<b>최저가 비교 결과예요.</b>
+    <table class="result"><tr><th>쇼핑몰</th><th>상품</th><th>쿠폰 적용가</th></tr>
+    <tr><td>A몰</td><td>울 라운드 니트</td><td>39,000원</td></tr>
+    <tr class="best"><td>B몰</td><td>울 라운드 니트</td><td>26,730원</td></tr>
+    <tr><td>C몰</td><td>울 라운드 니트</td><td>31,500원</td></tr></table>`;
+  }, 2600);
+};
+</script>
+</body></html>

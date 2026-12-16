@@ -24,7 +24,7 @@ explainer/<YYYYMMDD>-<slug>/
 | 레퍼런스 분석(선택) | `video_analysis_create`(youtube_url) → `video_analysis_status` | 새 레퍼런스가 오면 format-analysis.md에 추가 |
 | ⑤ 나레이션 | `generate_audio_batch`(model `seed_audio`, 동시 8개 제한) — 고정 보이스(`ugc/PREFERENCES.md`) | 결과 URL(cloudfront)을 `audio/sNN.wav`로 다운로드. 1줄 약 0.2크레딧 |
 | ⑥ 아이콘/마스코트 | `generate_image` 저가 모델 + `remove_background` | |
-| ⑥ 화면녹화 | Playwright `recordVideo: {size:{width:1920,height:1080}}` | 로그인 필요 서비스는 사용자 녹화본 요청 |
+| ⑥ 화면녹화 | `renderer/capture.mjs` (Playwright 녹화 + 가짜 커서) | 로그인 필요 서비스는 사용자 녹화본 요청, 개인정보는 T08 `blur` |
 | ⑦ 장면 렌더 | HTML 템플릿 + Playwright 프레임 캡처 | 아래 §3 |
 | ⑧ 자막 | whisper(로컬) 또는 대본 기반 SRT 생성 | 대본이 확정이므로 장면 타이밍 기반 SRT가 정확 |
 | ⑧ 합성 | ffmpeg | 아래 §4 |
@@ -35,7 +35,18 @@ explainer/<YYYYMMDD>-<slug>/
 2. `seek(t)`가 시각 t의 상태를 수학적으로 계산해 적용 → CSS 애니메이션 타이머에 의존하지 않아 프레임이 결정적.
 3. `render.mjs`가 `t = i / 30`마다 `seek` → JPEG 스크린샷 → ffmpeg stdin 파이프로 `scenes/sNN.mp4` 인코딩.
 4. 장면별 오디오 mux → concat → 자막 번인 + loudnorm(-14 LUFS) → `final.mp4`.
-5. (미구현) T08 화면녹화 **영상** 삽입은 ffmpeg `overlay`로 추가 예정. 현재 T08은 스크린샷 이미지 + 레드박스 + 줌 지원. T02 진행자도 자리만 렌더.
+5. T08 화면녹화 영상: `render.mjs`가 영상을 1500×696 JPEG 프레임으로 풀고(`vframes/`) 매 프레임 창 안 `<img>`에 넣는다 → 레드박스·줌·블러가 영상 위에 함께 움직임.
+6. BGM: `assets/bgm.*` 있으면 볼륨 엔벨로프(기본 0.12, 챕터 0.45 — `meta.bgm_volume`, `meta.bgm_boost_volume`) + 나레이션 사이드체인 덕킹 + 페이드인/아웃.
+7. (미구현) T02 진행자 영상은 아직 자리만 렌더.
+
+### 화면 녹화 (`capture.mjs`)
+| 항목 | 내용 |
+|---|---|
+| 입력 | `actions.json`: `url`, `viewport`(기본 1500×696 = T08 창 비율), `storage_state`(로그인 세션, 선택), `steps[]` |
+| 단계 | `wait`, `click`, `hover`, `type`(+`text`,`delay`), `press`, `waitFor`, `scroll`, `eval`, `goto` |
+| 연출 | 클릭/호버 위치로 가짜 커서 이동 + 클릭 파동 표시 |
+| 제약 | 세션 네트워크에서 막힌 사이트는 녹화 불가 → 사용자 녹화본(mp4)을 assets에 넣어 사용 |
+| 예시 | `explainer/20261216-test-60s/assets/demo/` (가짜 웹앱 + actions.json) |
 
 > 장점: 크레딧 0, 결정적(재렌더 동일), 텍스트 수정이 즉시 반영. 영상 생성 모델은 마스코트 동작 등 꼭 필요한 컷에만.
 

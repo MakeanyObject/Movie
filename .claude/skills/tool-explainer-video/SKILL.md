@@ -68,6 +68,7 @@ description: 한국어 "AI 툴/서비스 출시 해설·사용법 가이드" 유
 ```bash
 bash .claude/skills/tool-explainer-video/renderer/fetch-fonts.sh   # 최초 1회 (Pretendard)
 node .claude/skills/tool-explainer-video/renderer/render.mjs <workdir>/storyboard.json <workdir> --preview   # 장면별 PNG 미리보기
+python3 -I .claude/skills/tool-explainer-video/renderer/align.py <workdir>/storyboard.json <workdir>       # Whisper 자막 타이밍 (pip install faster-whisper)
 node .claude/skills/tool-explainer-video/renderer/render.mjs <workdir>/storyboard.json <workdir>             # 최종 MP4
 node .claude/skills/tool-explainer-video/renderer/render.mjs <workdir>/storyboard.json <workdir> --reuse     # 지운 장면만 재렌더
 node .claude/skills/tool-explainer-video/renderer/capture.mjs <actions.json> <workdir>/assets/demo.mp4    # 웹 화면 자동 녹화
@@ -85,6 +86,15 @@ cp .claude/skills/tool-explainer-video/assets/bgm_light_electronic.mp3 <workdir>
 - 나레이션에 `○○` 같은 기호 금지(TTS가 이상하게 읽음) → 실제 이름 사용
 - 60초 기준 렌더 약 2분(1920×1080, 30fps)
 - 검증 이력: `explainer/20261216-test-60s/` (60.5초 시험 영상)
+
+### 도구 역할 분담
+
+| 도구 | 역할 | 상태 |
+|---|---|---|
+| ffmpeg | 인코딩·오디오 합성·덕킹·자막 번인·음량(-14 LUFS) | ✅ 기본 설치 |
+| Whisper (faster-whisper `small`) | 나레이션 실제 타이밍 측정 → 자막 싱크. 화면 텍스트는 대본 사용 | ✅ `align.py` |
+| 자체 렌더러 (`renderer/`) | 이 포맷 전용 템플릿 16종 — 해설 영상 본편 기본 | ✅ |
+| HyperFrames (`/hyperframes` 스킬) | 템플릿에 없는 고급 모션(차트·지도·키네틱 타이포·3D·트랜지션) 장면을 따로 만들 때. 결과 MP4는 T08 `video`로 넣거나 장면으로 이어붙임 | ✅ CLI 0.10.46 + 스킬 |
 
 ## 5. 참고 파일
 

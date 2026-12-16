@@ -26,7 +26,7 @@ explainer/<YYYYMMDD>-<slug>/
 | ⑥ 아이콘/마스코트 | `generate_image` 저가 모델 + `remove_background` | |
 | ⑥ 화면녹화 | `renderer/capture.mjs` (Playwright 녹화 + 가짜 커서) | 로그인 필요 서비스는 사용자 녹화본 요청, 개인정보는 T08 `blur` |
 | ⑦ 장면 렌더 | HTML 템플릿 + Playwright 프레임 캡처 | 아래 §3 |
-| ⑧ 자막 | whisper(로컬) 또는 대본 기반 SRT 생성 | 대본이 확정이므로 장면 타이밍 기반 SRT가 정확 |
+| ⑧ 자막 | `renderer/align.py` (faster-whisper small, CPU) → `align.json` | 텍스트는 대본, 시간은 Whisper. 없으면 글자수 비례 추정. 모델 최초 다운로드 약 460MB(Hugging Face 호스트 허용 필요) |
 | ⑧ 합성 | ffmpeg | 아래 §4 |
 
 ## 3. 장면 렌더 방식 (HTML → MP4) — 구현: `renderer/engine.js`, `renderer/render.mjs`

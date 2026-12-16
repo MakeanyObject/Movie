@@ -141,9 +141,22 @@ await run('ffmpeg', ['-y', '-loglevel', 'error', '-f', 'concat', '-safe', '0', '
 // 4) 자막(SRT): 문장 단위로 쪼개 나레이션 길이에 글자수 비례 배분
 const ts = (x) => { const ms = Math.round(x * 1000); const h = Math.floor(ms / 3600000), m = Math.floor(ms / 60000) % 60, s = Math.floor(ms / 1000) % 60; return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')},${String(ms % 1000).padStart(3, '0')}`; };
 let srt = '', n = 1;
+// align.py(Whisper) 결과가 있으면 실제 말하기 타이밍 사용, 없으면 글자수 비례 추정
+const alignPath = path.join(work, 'align.json');
+const align = fs.existsSync(alignPath) ? JSON.parse(fs.readFileSync(alignPath, 'utf8')) : {};
+if (Object.keys(align).length) console.log('자막 타이밍: Whisper align.json');
 sb.scenes.forEach((s, i) => {
   if (!s.narration) return;
   const tl = timeline[i];
+  if (align[s.id]?.length) {
+    const base = tl.start + HEAD;
+    align[s.id].forEach((a, k) => {
+      const next = align[s.id][k + 1];
+      const end = Math.min(next ? next.start : a.end + 0.25, tl.dur - 0.05 - HEAD); // 다음 문장 전까지 유지
+      srt += `${n++}\n${ts(base + a.start)} --> ${ts(base + Math.max(end, a.end))}\n${a.text}\n\n`;
+    });
+    return;
+  }
   const speak = tl.adur || tl.dur - HEAD - TAIL;
   const parts = s.narration.split(/(?<=[.?!。])\s+|(?<=,)\s+(?=\S{8,})/).filter(Boolean);
   const total = parts.reduce((a, p) => a + p.length, 0);

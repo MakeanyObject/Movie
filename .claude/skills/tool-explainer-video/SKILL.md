@@ -16,7 +16,7 @@ description: 한국어 "AI 툴/서비스 출시 해설·사용법 가이드" 유
 | 길이 | 숏 5분 / 표준 10분 / 딥다이브 15~18분 |
 | 장면 길이 | 평균 12~15초 (텍스트 카드 2~6초, 데모 20~50초) |
 | 장면 수 | 분당 약 4~5개 |
-| 오디오 | 나레이션(TTS, 한국어 여성·밝고 친근 — `ugc/PREFERENCES.md`) + 저볼륨 BGM(-24 LUFS 근처, 챕터 카드에서만 볼륨업) |
+| 오디오 | 나레이션(TTS `seed_audio` · 보이스 **Luna** preset `375a3398-e3b4-4f91-845d-42181e352899` — `ugc/PREFERENCES.md`) + 저볼륨 BGM(-24 LUFS 근처, 챕터 카드에서만 볼륨업) |
 | 자막 | 하단 번인(whisper 타이밍) |
 | 진행자 모드 | `pip`(원형 PiP) · `split`(좌 그래픽/우 인물) · `faceless`(진행자 없음) 중 택1 |
 | 렌더 방식 | HTML/CSS 장면 템플릿 → Playwright 프레임 캡처 → ffmpeg 합성 (무료·결정적) — `renderer/` |

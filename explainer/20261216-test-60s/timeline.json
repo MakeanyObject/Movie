@@ -2,71 +2,71 @@
   {
     "id": "s01",
     "start": 0,
-    "dur": 4.68,
+    "dur": 3.9,
     "audio": "/home/user/Movie/explainer/20261216-test-60s/audio/s01.wav",
-    "adur": 4.18
+    "adur": 3.4
   },
   {
     "id": "s02",
-    "start": 4.68,
-    "dur": 7.4,
+    "start": 3.9,
+    "dur": 8.18,
     "audio": "/home/user/Movie/explainer/20261216-test-60s/audio/s02.wav",
-    "adur": 6.9
+    "adur": 7.68
   },
   {
     "id": "s03",
     "start": 12.08,
-    "dur": 5.142,
+    "dur": 7.18,
     "audio": "/home/user/Movie/explainer/20261216-test-60s/audio/s03.wav",
-    "adur": 4.641917
+    "adur": 6.68
   },
   {
     "id": "s04",
-    "start": 17.221917,
+    "start": 19.259999999999998,
     "dur": 2.5,
     "audio": null,
     "adur": 0
   },
   {
     "id": "s05",
-    "start": 19.721917,
-    "dur": 10.68,
+    "start": 21.759999999999998,
+    "dur": 10.137,
     "audio": "/home/user/Movie/explainer/20261216-test-60s/audio/s05.wav",
-    "adur": 10.18
+    "adur": 9.637167
   },
   {
     "id": "s06",
-    "start": 30.401917,
+    "start": 31.897166999999996,
     "dur": 2.5,
     "audio": null,
     "adur": 0
   },
   {
     "id": "s07",
-    "start": 32.901917,
-    "dur": 4.9,
+    "start": 34.397166999999996,
+    "dur": 4.68,
     "audio": "/home/user/Movie/explainer/20261216-test-60s/audio/s07.wav",
-    "adur": 4.4
+    "adur": 4.18
   },
   {
     "id": "s08",
-    "start": 37.801916999999996,
-    "dur": 8.18,
+    "start": 39.077166999999996,
+    "dur": 7.4,
     "audio": "/home/user/Movie/explainer/20261216-test-60s/audio/s08.wav",
-    "adur": 7.68
+    "adur": 6.9
   },
   {
     "id": "s09",
-    "start": 45.981916999999996,
-    "dur": 7.241,
+    "start": 46.477166999999994,
+    "dur": 9.3,
     "audio": "/home/user/Movie/explainer/20261216-test-60s/audio/s09.wav",
-    "adur": 6.741125
+    "adur": 8.8
   },
   {
     "id": "s10",
-    "start": 53.22304199999999,
-    "dur": 7.203,
+    "start": 55.77716699999999,
+    "dur": 10.1,
     "audio": "/home/user/Movie/explainer/20261216-test-60s/audio/s10.wav",
-    "adur": 6.702792
+    "adur": 9.6
   }
 ]

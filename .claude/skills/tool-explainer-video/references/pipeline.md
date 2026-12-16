@@ -24,7 +24,7 @@ explainer/<YYYYMMDD>-<slug>/
 | 레퍼런스 분석(선택) | `video_analysis_create`(youtube_url) → `video_analysis_status` | 새 레퍼런스가 오면 format-analysis.md에 추가 |
 | ⑤ 나레이션 | `generate_audio_batch`(model `seed_audio`, 동시 8개 제한) — 고정 보이스(`ugc/PREFERENCES.md`) | 결과 URL(cloudfront)을 `audio/sNN.wav`로 다운로드. 1줄 약 0.2크레딧 |
 | ⑥ 아이콘/마스코트 | `generate_image` 저가 모델 + `remove_background` | |
-| ⑥ 화면녹화 | `renderer/capture.mjs` (Playwright 녹화 + 가짜 커서) | 로그인 필요 서비스는 사용자 녹화본 요청, 개인정보는 T08 `blur` |
+| ⑥ 화면녹화 | `renderer/capture.mjs` (Playwright 녹화 + 가짜 커서) | 화면 캡처(`shot`)·단계 위치 로그 포함. 로그인 서비스는 `--login` 프로필(사용자 PC) 또는 사용자 녹화본. 개인정보는 T08 `blur` |
 | ⑦ 장면 렌더 | HTML 템플릿 + Playwright 프레임 캡처 | 아래 §3 |
 | ⑧ 자막 | `renderer/align.py` (faster-whisper small, CPU) → `align.json` | 텍스트는 대본, 시간은 Whisper. 없으면 글자수 비례 추정. 모델 최초 다운로드 약 460MB(Hugging Face 호스트 허용 필요) |
 | ⑧ 합성 | ffmpeg | 아래 §4 |
@@ -42,10 +42,12 @@ explainer/<YYYYMMDD>-<slug>/
 ### 화면 녹화 (`capture.mjs`)
 | 항목 | 내용 |
 |---|---|
-| 입력 | `actions.json`: `url`, `viewport`(기본 1500×696 = T08 창 비율), `storage_state`(로그인 세션, 선택), `steps[]` |
-| 단계 | `wait`, `click`, `hover`, `type`(+`text`,`delay`), `press`, `waitFor`, `scroll`, `eval`, `goto` |
+| 입력 | `actions.json`: `url`, `viewport`(기본 1500×696 = T08 창 비율), `profile`(로그인 프로필 폴더, 선택), `storage_state`(선택), `steps[]` |
+| 단계 | `wait`, `click`, `hover`, `type`(+`text`,`delay`), `press`, `waitFor`, `scroll`, `eval`, `goto`, `shot`(화면 캡처, `el`로 요소만), 모든 단계에 `note` 가능 |
+| 출력 | `out.mp4` + `out.steps.json`(단계별 시각 초·대상 위치 %) + `shots/*.png` → T08 `boxes`/`zoom` 시각·좌표에 그대로 사용, 캡처는 T08 `image`·T12에 사용 |
+| 로그인 | 사용자 PC에서 `node capture.mjs --login profiles/<툴> <로그인URL>` → 직접 로그인 후 창 닫기 → actions.json에 `"profile": "profiles/<툴>"`. 비밀번호는 Claude에게 주지 않음. 강의 전용 계정 권장. 프로필 폴더는 커밋 금지 |
 | 연출 | 클릭/호버 위치로 가짜 커서 이동 + 클릭 파동 표시 |
-| 제약 | 세션 네트워크에서 막힌 사이트는 녹화 불가 → 사용자 녹화본(mp4)을 assets에 넣어 사용 |
+| 제약 | 클라우드 세션은 허용된 사이트만 접속 → 툴마다 도메인을 환경 허용 목록에 추가(사용자 승인). 로그인 필요 툴은 사용자 PC 연결(Remote Control) 후 그 PC에서 실행하거나, 사용자 녹화본(mp4) 사용 |
 | 예시 | `explainer/20261216-test-60s/assets/demo/` (가짜 웹앱 + actions.json) |
 
 > 장점: 크레딧 0, 결정적(재렌더 동일), 텍스트 수정이 즉시 반영. 영상 생성 모델은 마스코트 동작 등 꼭 필요한 컷에만.

@@ -31,10 +31,11 @@ explainer/<YYYYMMDD>-<slug>/
 
 ## 3. 장면 렌더 방식 (HTML → MP4) — 구현: `renderer/engine.js`, `renderer/render.mjs`
 
-1. 템플릿 HTML은 CSS 애니메이션을 **일시정지 상태**로 두고, `document.getAnimations()`의 `currentTime`을 프레임마다 지정.
-2. Playwright로 `t = i / 30` 마다 `page.screenshot()` → PNG 시퀀스.
-3. `ffmpeg -framerate 30 -i f_%05d.png -c:v libx264 -pix_fmt yuv420p scenes/sNN.mp4`
-4. T08(화면녹화)처럼 영상이 들어가는 장면은 HTML에서 투명 창 프레임만 렌더 → ffmpeg `overlay`로 녹화 영상 합성.
+1. `engine.js`의 `renderScene(scene)`이 템플릿 DOM을 만들고, 움직이는 요소에 `data-fx`(rise·pop·sweep·draw·type·count 등)와 `data-in`(시작초)을 붙인다.
+2. `seek(t)`가 시각 t의 상태를 수학적으로 계산해 적용 → CSS 애니메이션 타이머에 의존하지 않아 프레임이 결정적.
+3. `render.mjs`가 `t = i / 30`마다 `seek` → JPEG 스크린샷 → ffmpeg stdin 파이프로 `scenes/sNN.mp4` 인코딩.
+4. 장면별 오디오 mux → concat → 자막 번인 + loudnorm(-14 LUFS) → `final.mp4`.
+5. (미구현) T08 화면녹화 **영상** 삽입은 ffmpeg `overlay`로 추가 예정. 현재 T08은 스크린샷 이미지 + 레드박스 + 줌 지원. T02 진행자도 자리만 렌더.
 
 > 장점: 크레딧 0, 결정적(재렌더 동일), 텍스트 수정이 즉시 반영. 영상 생성 모델은 마스코트 동작 등 꼭 필요한 컷에만.
 

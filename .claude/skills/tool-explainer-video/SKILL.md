@@ -43,7 +43,8 @@ description: 한국어 "AI 툴/서비스 출시 해설·사용법 가이드" 유
 - [ ] 주제(툴/서비스명)와 **핵심 메시지 1문장** (예: "무료로 써볼 수 있는 첫 AI 에이전트")
 - [ ] 타깃: 입문자 / 중급자 / 실무자
 - [ ] 길이: 5 / 10 / 15분+
-- [ ] 구성 타입 (아래 3종 중) — `references/script-formula.md`
+- [ ] 구성 타입 (아래 4종 중, **기본 `lecture`**) — `references/script-formula.md`
+  - `lecture` 따라하기 강의형 (학습목표→준비물→STEP 따라하기+체크포인트→실수 해결→정리→과제) ← **사용자 주력**
   - `overview` 전방위 정리형 (설정→기능→팁→비교→결론) ← 레퍼런스 1
   - `roadmap` 단계형 (입문→중급, 1·2·3 로드맵) ← 레퍼런스 2
   - `usecase` 활용 N가지형 (챕터 01~0N 데모 중심, 프롬프트 공유) ← 레퍼런스 3
@@ -105,7 +106,7 @@ cp .claude/skills/tool-explainer-video/assets/bgm_light_electronic.mp3 <workdir>
 | 파일 | 내용 |
 |---|---|
 | `references/format-analysis.md` | 레퍼런스 3편 장면 분석 · 공통점/차이점 |
-| `references/script-formula.md` | 구성 타입 3종 골격, 비트별 대본 공식, 훅/전환 문구 뱅크 |
+| `references/script-formula.md` | 구성 타입 4종 골격(기본 lecture), 비트별 대본 공식, 훅/전환 문구 뱅크 |
 | `references/visual-system.md` | 디자인 토큰, 장면 템플릿 카탈로그(T01~T16), 모션 규칙 |
 | `references/toolchain.md` | 도구 역할 분담, 외부 클립 규격, 10분 에피소드 구성표 |
 | `references/pipeline.md` | 도구·명령어(TTS, Playwright 렌더, ffmpeg), QA 체크리스트 |

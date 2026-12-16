@@ -1,0 +1,148 @@
+#!/usr/bin/env node
+/* 스토리보드 → 최종 MP4
+ *
+ * 사용법:
+ *   node render.mjs <storyboard.json> <workdir> [--only s03] [--preview] [--fps 30]
+ *
+ * workdir 구조:
+ *   audio/sNN.(mp3|wav)  장면 나레이션 (없으면 무음 + min_duration)
+ *   assets/bgm.mp3       (선택) BGM — 있으면 나레이션 아래로 덕킹
+ *   → scenes/sNN.mp4, subs.srt, timeline.json, final.mp4 생성
+ *   --preview : 장면별 중간 프레임 PNG만 뽑음 (preview/sNN.png)
+ */
+import { createRequire } from 'node:module';
+import { spawn, execFileSync } from 'node:child_process';
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const HERE = path.dirname(fileURLToPath(import.meta.url));
+// 전역 설치된 playwright도 찾도록 CommonJS require 사용
+const { chromium } = createRequire(import.meta.url)('playwright');
+const args = process.argv.slice(2);
+const flag = (k) => { const i = args.indexOf(k); return i >= 0 ? args[i + 1] : undefined; };
+const sbPath = path.resolve(args[0]);
+const work = path.resolve(args[1] || path.dirname(sbPath));
+const FPS = parseInt(flag('--fps') || '30', 10);
+const ONLY = flag('--only');
+const PREVIEW = args.includes('--preview');
+const REUSE = args.includes('--reuse'); // 이미 렌더된 scenes/sNN.mp4 는 건너뜀
+const TAIL = 0.35; // 나레이션 뒤 여유
+const HEAD = 0.15; // 나레이션 앞 여유
+
+const sb = JSON.parse(fs.readFileSync(sbPath, 'utf8'));
+const meta = sb.meta || {};
+for (const d of ['scenes', 'seg', 'preview']) fs.mkdirSync(path.join(work, d), { recursive: true });
+
+const probe = (f) => parseFloat(execFileSync('ffprobe', ['-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', f]).toString().trim());
+const findAudio = (id) => ['mp3', 'wav', 'm4a'].map((e) => path.join(work, 'audio', `${id}.${e}`)).find((f) => fs.existsSync(f));
+const run = (cmd, a) => new Promise((res, rej) => { const p = spawn(cmd, a, { stdio: ['ignore', 'ignore', 'inherit'] }); p.on('close', (c) => (c === 0 ? res() : rej(new Error(`${cmd} exit ${c}`)))); });
+
+// 1) 타임라인: 장면 길이 = 나레이션 + 여유 (or min_duration)
+let cursor = 0;
+const timeline = sb.scenes.map((s) => {
+  const audio = s.narration ? findAudio(s.id) : null;
+  const adur = audio ? probe(audio) : 0;
+  if (s.narration && !audio) console.warn(`! ${s.id}: 나레이션 오디오 없음 → 글자수로 추정`);
+  const est = s.narration ? s.narration.length * 0.11 : 0;
+  const dur = Math.max(s.min_duration || 0, (audio ? adur : est) + (s.narration ? HEAD + TAIL : 0), 1.5);
+  const item = { id: s.id, start: cursor, dur: +dur.toFixed(3), audio, adur };
+  cursor += dur;
+  return item;
+});
+fs.writeFileSync(path.join(work, 'timeline.json'), JSON.stringify(timeline, null, 2));
+console.log(`총 길이 ${cursor.toFixed(1)}s, 장면 ${timeline.length}개`);
+
+// 2) 장면 렌더
+const browser = await chromium.launch();
+const page = await browser.newPage({ viewport: { width: 1920, height: 1080 }, deviceScaleFactor: 1 });
+// assets 상대경로를 쓰기 위해 stage를 file:// 로 열고 workdir 자산은 절대경로로 치환
+await page.goto('file://' + path.join(HERE, 'stage.html'));
+await page.evaluate(() => document.fonts.ready);
+
+const absAssets = (obj) => JSON.parse(JSON.stringify(obj), (k, v) =>
+  typeof v === 'string' && /^assets\//.test(v) ? 'file://' + path.join(work, v) : v);
+
+for (const [i, s] of sb.scenes.entries()) {
+  if (ONLY && s.id !== ONLY) continue;
+  const tl = timeline[i];
+  await page.evaluate(([scene, opts]) => window.renderScene(scene, opts), [absAssets(s), {
+    duration: tl.dur, theme: meta.theme, presenter_mode: meta.presenter_mode,
+    pip_image: meta.pip_image ? 'file://' + path.join(work, meta.pip_image) : undefined,
+  }]);
+  await page.evaluate(() => document.fonts.ready);
+
+  if (PREVIEW) {
+    await page.evaluate((t) => window.seek(t), Math.min(tl.dur - 0.1, Math.max(2.5, tl.dur * 0.7)));
+    await page.screenshot({ path: path.join(work, 'preview', `${s.id}.png`) });
+    console.log(`preview ${s.id}`);
+    continue;
+  }
+
+  const out = path.join(work, 'scenes', `${s.id}.mp4`);
+  if (REUSE && fs.existsSync(out)) { console.log(`reuse ${s.id}`); continue; }
+  const frames = Math.round(tl.dur * FPS);
+  const ff = spawn('ffmpeg', ['-y', '-loglevel', 'error', '-f', 'image2pipe', '-framerate', String(FPS), '-c:v', 'mjpeg', '-i', '-',
+    '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '18', '-pix_fmt', 'yuv420p', '-r', String(FPS), out], { stdio: ['pipe', 'inherit', 'inherit'] });
+  const done = new Promise((res, rej) => ff.on('close', (c) => (c === 0 ? res() : rej(new Error('ffmpeg ' + c)))));
+  for (let f = 0; f < frames; f++) {
+    await page.evaluate((t) => window.seek(t), f / FPS);
+    const buf = await page.screenshot({ type: 'jpeg', quality: 92 });
+    if (!ff.stdin.write(buf)) await new Promise((r) => ff.stdin.once('drain', r));
+  }
+  ff.stdin.end();
+  await done;
+  console.log(`scene ${s.id} ${tl.dur.toFixed(2)}s (${frames}f)`);
+}
+await browser.close();
+if (PREVIEW || ONLY) process.exit(0);
+
+// 3) 장면별 오디오 붙이기 (앞 HEAD 지연, 길이 맞춤)
+const segs = [];
+for (const tl of timeline) {
+  const seg = path.join(work, 'seg', `${tl.id}.mp4`);
+  const v = path.join(work, 'scenes', `${tl.id}.mp4`);
+  const a = tl.audio
+    ? ['-i', tl.audio, '-filter_complex', `[1:a]aresample=48000,adelay=${Math.round(HEAD * 1000)}:all=1,apad,atrim=0:${tl.dur}[a]`]
+    : ['-f', 'lavfi', '-t', String(tl.dur), '-i', 'anullsrc=r=48000:cl=stereo', '-filter_complex', '[1:a]anull[a]'];
+  await run('ffmpeg', ['-y', '-loglevel', 'error', '-i', v, ...a, '-map', '0:v', '-map', '[a]', '-c:v', 'copy', '-c:a', 'aac', '-ar', '48000', '-ac', '2', '-b:a', '192k', '-t', String(tl.dur), seg]);
+  segs.push(seg);
+}
+fs.writeFileSync(path.join(work, 'seg', 'list.txt'), segs.map((s) => `file '${s}'`).join('\n'));
+const body = path.join(work, 'body.mp4');
+await run('ffmpeg', ['-y', '-loglevel', 'error', '-f', 'concat', '-safe', '0', '-i', path.join(work, 'seg', 'list.txt'), '-c', 'copy', body]);
+
+// 4) 자막(SRT): 문장 단위로 쪼개 나레이션 길이에 글자수 비례 배분
+const ts = (x) => { const ms = Math.round(x * 1000); const h = Math.floor(ms / 3600000), m = Math.floor(ms / 60000) % 60, s = Math.floor(ms / 1000) % 60; return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')},${String(ms % 1000).padStart(3, '0')}`; };
+let srt = '', n = 1;
+sb.scenes.forEach((s, i) => {
+  if (!s.narration) return;
+  const tl = timeline[i];
+  const speak = tl.adur || tl.dur - HEAD - TAIL;
+  const parts = s.narration.split(/(?<=[.?!。])\s+|(?<=,)\s+(?=\S{8,})/).filter(Boolean);
+  const total = parts.reduce((a, p) => a + p.length, 0);
+  let t = tl.start + HEAD;
+  for (const p of parts) {
+    const d = speak * (p.length / total);
+    srt += `${n++}\n${ts(t)} --> ${ts(t + d)}\n${p.trim()}\n\n`;
+    t += d;
+  }
+});
+fs.writeFileSync(path.join(work, 'subs.srt'), srt);
+
+// 5) 최종: (BGM 덕킹) + 자막 번인
+const fontsdir = path.join(HERE, 'fonts');
+const subsFilter = `subtitles=${path.join(work, 'subs.srt')}:fontsdir=${fontsdir}:force_style='FontName=Pretendard,Bold=1,FontSize=17,PrimaryColour=&H00FFFFFF,OutlineColour=&H00000000,BorderStyle=3,Outline=1,Shadow=0,BackColour=&H99000000,MarginV=40'`;
+const bgm = path.join(work, 'assets', 'bgm.mp3');
+const final = path.join(work, 'final.mp4');
+const fargs = ['-y', '-loglevel', 'error', '-i', body];
+if (fs.existsSync(bgm)) {
+  fargs.push('-stream_loop', '-1', '-i', bgm, '-filter_complex',
+    `[1:a]volume=0.12[bg];[bg][0:a]sidechaincompress=threshold=0.03:ratio=8:release=400[duck];[0:a][duck]amix=inputs=2:duration=first:normalize=0,loudnorm=I=-14:TP=-1.5:LRA=11[a];[0:v]${subsFilter}[v]`,
+    '-map', '[v]', '-map', '[a]');
+} else {
+  fargs.push('-vf', subsFilter, '-af', 'loudnorm=I=-14:TP=-1.5:LRA=11', '-map', '0:v', '-map', '0:a');
+}
+fargs.push('-c:v', 'libx264', '-preset', 'medium', '-crf', '18', '-pix_fmt', 'yuv420p', '-c:a', 'aac', '-ar', '48000', '-b:a', '192k', '-movflags', '+faststart', final);
+await run('ffmpeg', fargs);
+console.log(`✔ ${final} (${probe(final).toFixed(1)}s)`);

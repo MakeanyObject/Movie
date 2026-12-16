@@ -22,14 +22,14 @@ explainer/<YYYYMMDD>-<slug>/
 |---|---|---|
 | ② 리서치 | WebSearch / web-fetch | 수치마다 출처 URL을 facts.md에 기록 |
 | 레퍼런스 분석(선택) | `video_analysis_create`(youtube_url) → `video_analysis_status` | 새 레퍼런스가 오면 format-analysis.md에 추가 |
-| ⑤ 나레이션 | `generate_audio`(TTS) — 고정 보이스(`ugc/PREFERENCES.md`) | 장면별 개별 생성 → `ffprobe`로 길이 측정 |
+| ⑤ 나레이션 | `generate_audio_batch`(model `seed_audio`, 동시 8개 제한) — 고정 보이스(`ugc/PREFERENCES.md`) | 결과 URL(cloudfront)을 `audio/sNN.wav`로 다운로드. 1줄 약 0.2크레딧 |
 | ⑥ 아이콘/마스코트 | `generate_image` 저가 모델 + `remove_background` | |
 | ⑥ 화면녹화 | Playwright `recordVideo: {size:{width:1920,height:1080}}` | 로그인 필요 서비스는 사용자 녹화본 요청 |
 | ⑦ 장면 렌더 | HTML 템플릿 + Playwright 프레임 캡처 | 아래 §3 |
 | ⑧ 자막 | whisper(로컬) 또는 대본 기반 SRT 생성 | 대본이 확정이므로 장면 타이밍 기반 SRT가 정확 |
 | ⑧ 합성 | ffmpeg | 아래 §4 |
 
-## 3. 장면 렌더 방식 (HTML → MP4)
+## 3. 장면 렌더 방식 (HTML → MP4) — 구현: `renderer/engine.js`, `renderer/render.mjs`
 
 1. 템플릿 HTML은 CSS 애니메이션을 **일시정지 상태**로 두고, `document.getAnimations()`의 `currentTime`을 프레임마다 지정.
 2. Playwright로 `t = i / 30` 마다 `page.screenshot()` → PNG 시퀀스.

@@ -19,7 +19,8 @@ description: 한국어 "AI 툴/서비스 출시 해설·사용법 가이드" 유
 | 오디오 | 나레이션(TTS, 한국어 여성·밝고 친근 — `ugc/PREFERENCES.md`) + 저볼륨 BGM(-24 LUFS 근처, 챕터 카드에서만 볼륨업) |
 | 자막 | 하단 번인(whisper 타이밍) |
 | 진행자 모드 | `pip`(원형 PiP) · `split`(좌 그래픽/우 인물) · `faceless`(진행자 없음) 중 택1 |
-| 렌더 방식 | HTML/CSS 장면 템플릿 → Playwright 프레임 캡처 → ffmpeg 합성 (무료·결정적) |
+| 렌더 방식 | HTML/CSS 장면 템플릿 → Playwright 프레임 캡처 → ffmpeg 합성 (무료·결정적) — `renderer/` |
+| 음량 | 최종 loudnorm -14 LUFS (유튜브 기준) |
 
 ## 1. 워크플로우 (체크포인트 포함)
 
@@ -62,7 +63,27 @@ description: 한국어 "AI 툴/서비스 출시 해설·사용법 가이드" 유
 8. 결말: 개인 결론(추천 대상) → 참여 유도(댓글 질문) → 구독/좋아요 → 아웃트로 카드.
 9. 실존 브랜드 로고/UI는 **설명 목적의 화면녹화·아이콘 수준**에서만 사용. 타 채널의 캐릭터·인트로·고유 디자인을 복제하지 않는다(포맷만 차용).
 
-## 4. 참고 파일
+## 4. 렌더러 빠른 사용법
+
+```bash
+bash .claude/skills/tool-explainer-video/renderer/fetch-fonts.sh   # 최초 1회 (Pretendard)
+node .claude/skills/tool-explainer-video/renderer/render.mjs <workdir>/storyboard.json <workdir> --preview   # 장면별 PNG 미리보기
+node .claude/skills/tool-explainer-video/renderer/render.mjs <workdir>/storyboard.json <workdir>             # 최종 MP4
+node .claude/skills/tool-explainer-video/renderer/render.mjs <workdir>/storyboard.json <workdir> --reuse     # 지운 장면만 재렌더
+```
+
+| 입력 | 위치 |
+|---|---|
+| 장면 나레이션 | `<workdir>/audio/sNN.wav\|mp3` (seed_audio로 생성 → 다운로드) |
+| BGM(선택) | `<workdir>/assets/bgm.mp3` — 있으면 자동 덕킹 |
+| 이미지 자산 | storyboard에서 `assets/...` 상대경로로 지정 |
+
+- 화면 텍스트에 **이모지 금지**(렌더 폰트에 없음) → 아이콘은 `icon` 필드 사용. 지원 아이콘: coin, plane, mail, bell, calendar, search, doc, phone, monitor, cloud, chart, spark, clock, shirt, user, check, x, bolt, gift, play, pin, heart
+- 나레이션에 `○○` 같은 기호 금지(TTS가 이상하게 읽음) → 실제 이름 사용
+- 60초 기준 렌더 약 2분(1920×1080, 30fps)
+- 검증 이력: `explainer/20261216-test-60s/` (60.5초 시험 영상)
+
+## 5. 참고 파일
 
 | 파일 | 내용 |
 |---|---|

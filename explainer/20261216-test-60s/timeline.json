@@ -1,0 +1,72 @@
+[
+  {
+    "id": "s01",
+    "start": 0,
+    "dur": 4.68,
+    "audio": "/home/user/Movie/explainer/20261216-test-60s/audio/s01.wav",
+    "adur": 4.18
+  },
+  {
+    "id": "s02",
+    "start": 4.68,
+    "dur": 7.4,
+    "audio": "/home/user/Movie/explainer/20261216-test-60s/audio/s02.wav",
+    "adur": 6.9
+  },
+  {
+    "id": "s03",
+    "start": 12.08,
+    "dur": 5.142,
+    "audio": "/home/user/Movie/explainer/20261216-test-60s/audio/s03.wav",
+    "adur": 4.641917
+  },
+  {
+    "id": "s04",
+    "start": 17.221917,
+    "dur": 2.5,
+    "audio": null,
+    "adur": 0
+  },
+  {
+    "id": "s05",
+    "start": 19.721917,
+    "dur": 10.68,
+    "audio": "/home/user/Movie/explainer/20261216-test-60s/audio/s05.wav",
+    "adur": 10.18
+  },
+  {
+    "id": "s06",
+    "start": 30.401917,
+    "dur": 2.5,
+    "audio": null,
+    "adur": 0
+  },
+  {
+    "id": "s07",
+    "start": 32.901917,
+    "dur": 4.9,
+    "audio": "/home/user/Movie/explainer/20261216-test-60s/audio/s07.wav",
+    "adur": 4.4
+  },
+  {
+    "id": "s08",
+    "start": 37.801916999999996,
+    "dur": 8.18,
+    "audio": "/home/user/Movie/explainer/20261216-test-60s/audio/s08.wav",
+    "adur": 7.68
+  },
+  {
+    "id": "s09",
+    "start": 45.981916999999996,
+    "dur": 7.241,
+    "audio": "/home/user/Movie/explainer/20261216-test-60s/audio/s09.wav",
+    "adur": 6.741125
+  },
+  {
+    "id": "s10",
+    "start": 53.22304199999999,
+    "dur": 7.203,
+    "audio": "/home/user/Movie/explainer/20261216-test-60s/audio/s10.wav",
+    "adur": 6.702792
+  }
+]

@@ -1,0 +1,7 @@
+# 중간 산출물은 커밋하지 않음 (storyboard.json, subs.srt, timeline.json, final.mp4 만 보관)
+*/scenes/
+*/seg/
+*/preview/
+*/qa/
+*/audio/
+*/body.mp4

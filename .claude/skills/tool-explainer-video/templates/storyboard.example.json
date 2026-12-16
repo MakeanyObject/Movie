@@ -1,14 +1,13 @@
 {
   "meta": {
-    "title": "○○ 출시 1분 요약",
-    "topic": "가상의 AI 에이전트 서비스 ○○",
-    "core_message": "말 한마디로 비교·예약 준비까지 맡기는 개인 AI 비서",
+    "title": "모아 출시 1분 요약",
+    "topic": "가상의 AI 에이전트 서비스 '모아'",
+    "core_message": "말 한마디로 비교·알림까지 맡기는 개인 AI 비서",
     "structure": "usecase",
     "presenter_mode": "faceless",
     "theme": "light",
     "target_minutes": 1,
-    "voice_id": "TBD (PREFERENCES.md 고정 보이스)",
-    "bgm": "assets/bgm_light_electronic.mp3"
+    "voice_id": "d87ed1aa-d728-4cec-878d-41ccfc43ae94"
   },
   "chapters": [
     { "index": 1, "title": "무엇이 다른가" },
@@ -17,18 +16,18 @@
   "scenes": [
     {
       "id": "s01", "beat": "hook", "template": "T01",
-      "narration": "오늘, ○○가 드디어 한국에 정식 출시됐습니다.",
-      "on_screen": { "logo": "assets/logo.png", "title": "○○ 한국 정식 출시", "date": "2026.12.10" }
+      "narration": "오늘, 모아가 드디어 한국에 정식 출시됐습니다.",
+      "on_screen": { "logo_text": "M", "title": "모아, 한국 정식 출시", "date": "2026.12.10" }
     },
     {
       "id": "s02", "beat": "hook", "template": "T05",
       "narration": "말 한마디로 최저가 알림, 항공권 비교, 메일 답장 초안까지 해줍니다.",
-      "on_screen": { "items": [ { "icon": "coin", "label": "최저가 알림" }, { "icon": "plane", "label": "항공·숙소 비교" }, { "icon": "mail", "label": "답장 초안" } ], "dark_last": true }
+      "on_screen": { "items": [ { "icon": "bell", "label": "최저가 알림" }, { "icon": "plane", "label": "항공권 비교" }, { "icon": "mail", "label": "답장 초안" } ], "dark_last": true }
     },
     {
       "id": "s03", "beat": "agenda", "template": "T03",
       "narration": "직접 써본 활용법 두 가지, 프롬프트 그대로 따라 하시면 됩니다.",
-      "on_screen": { "text": "활용법 2가지, 프롬프트 그대로", "highlight": "프롬프트 그대로" }
+      "on_screen": { "badge": "TODAY", "text": "활용법 2가지, 프롬프트 그대로", "highlight": "프롬프트 그대로" }
     },
     {
       "id": "s04", "beat": "chapter_card", "template": "T16",
@@ -37,8 +36,8 @@
     },
     {
       "id": "s05", "beat": "differentiator", "template": "T07",
-      "narration": "기존 AI는 추천만 해주고, 확인은 결국 제가 해야 했죠. ○○는 그 과정 자체를 맡길 수 있어요.",
-      "on_screen": { "left": { "title": "기존 챗봇", "lines": ["추천까지만", "가격 확인은 직접"] }, "right": { "title": "○○", "lines": ["검색·비교·정리까지", "끝나면 알림"] } }
+      "narration": "기존 AI는 추천만 해주고, 확인은 결국 제가 해야 했죠. 모아는 그 과정 자체를 맡길 수 있어요.",
+      "on_screen": { "left": { "title": "기존 챗봇", "lines": ["추천까지만", "가격 확인은 직접"] }, "right": { "title": "모아", "lines": ["검색·비교·정리까지", "끝나면 알림"] } }
     },
     {
       "id": "s06", "beat": "chapter_card", "template": "T16",
@@ -48,22 +47,22 @@
     {
       "id": "s07", "beat": "problem", "template": "T06",
       "narration": "사고 싶은 옷, 세일하나 매일 들어가서 확인하시죠?",
-      "on_screen": { "text": "세일하나… 오늘도 확인 😮‍💨" }
+      "on_screen": { "text": "세일하나… 오늘도 또 확인", "highlight": "오늘도 또 확인", "who": "매일 아침의 나" }
     },
     {
       "id": "s08", "beat": "prompt", "template": "T09",
       "narration": "이렇게만 말하면 됩니다. 이 니트 가격, 매일 아침 8시에 확인해서 내려가면 알려줘.",
-      "on_screen": { "prompt": "이 니트 가격, 매일 아침 8시에 확인해서 내려가면 알려줘", "reply": "매일 08:00 확인 일정을 등록했어요 ✅" }
+      "on_screen": { "app": "모아", "prompt": "이 니트 가격, 매일 아침 8시에 확인해서 내려가면 알려줘", "reply": "매일 08:00 가격 확인 일정을 등록했어요.", "side_cards": [ { "icon": "clock", "label": "매일 08:00 자동 실행" }, { "icon": "bell", "label": "가격 내리면 폰 알림" } ] }
     },
     {
       "id": "s09", "beat": "caution", "template": "T07",
       "narration": "다만 확인 주기를 너무 짧게 잡으면 사용량이 빨리 닳으니, 하루 한 번을 추천해요.",
-      "on_screen": { "left": { "title": "10분마다", "lines": ["사용량 급감"] }, "right": { "title": "하루 1회", "lines": ["충분 + 절약"] } }
+      "on_screen": { "left": { "title": "10분마다", "lines": ["사용량 급감"] }, "right": { "title": "하루 1회", "lines": ["충분하고 절약"] } }
     },
     {
       "id": "s10", "beat": "cta", "template": "T04",
       "narration": "사용한 프롬프트는 설명란에 모두 적어둘게요. 도움이 됐다면 구독과 좋아요 부탁드려요.",
-      "on_screen": { "text": "프롬프트는 설명란에 📌", "channel": "채널명" }
+      "on_screen": { "text": "프롬프트는 설명란에", "channel": "채널명" }
     }
   ]
 }

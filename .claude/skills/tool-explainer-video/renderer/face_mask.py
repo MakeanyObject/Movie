@@ -5,7 +5,7 @@
 - 캐릭터폴더: bear.png, cat.png (512x512, 얼굴 원 중심 256,285 반지름 210) → assets/characters/
 - 검출: OpenCV YuNet (원본 + 2배 확대로 작은 썸네일 얼굴까지). 모델 1회 받기:
     curl -L -o renderer/models/yunet.onnx https://huggingface.co/opencv/face_detection_yunet/resolve/main/face_detection_yunet_2023mar.onnx
-- 추적: 0.2초 유지, 장면 전환 시 초기화, 겹친 트랙 제거. 새 얼굴은 왼쪽부터 곰→고양이.
+- 추적: 놓쳐도 0.6초 유지(HOLD 환경변수), 장면 전환 시 초기화, 겹친 트랙 제거. 새 얼굴은 왼쪽부터 곰→고양이.
 - 필요: pip install opencv-python-headless. 1850x926 기준 약 4fps (3개 병렬 권장).
 - 한계: 옆얼굴·가려진 얼굴은 몇 프레임 놓칠 수 있다 → 결과를 반드시 콘택트시트로 확인.
 """
@@ -43,12 +43,12 @@ def paste(fr, cx, cy, s, ch):
     if xa >= xb or ya >= yb: return
     patch = im[ya-y0:yb-y0, xa-x0:xb-x0]; a = patch[:, :, 3:4] / 255.0
     fr[ya:yb, xa:xb] = (patch[:, :, :3] * a + fr[ya:yb, xa:xb] * (1 - a)).astype(np.uint8)
-i = 0; HOLD = int(fps * 0.2); prev = None
+i = 0; HOLD = int(fps * float(os.environ.get('HOLD', '0.6'))); prev = None
 while True:
     ok, fr = cap.read()
     if not ok: break
     g = cv2.resize(cv2.cvtColor(fr, cv2.COLOR_BGR2GRAY), (160, 80)).astype(np.float32)
-    if prev is not None and np.mean(np.abs(g - prev)) > 25: tracks = []  # 장면 전환: 이전 스티커 폐기
+    if prev is not None and np.mean(np.abs(g - prev)) > 15: tracks = []  # 장면 전환: 이전 스티커 폐기
     prev = g
     dets = detect(fr); used = set()
     for t in tracks:
@@ -62,6 +62,14 @@ while True:
             t['cx'] += a*(d[0]-t['cx']); t['cy'] += a*(d[1]-t['cy']); t['s'] += a*(d[2]-t['s']); t['miss'] = 0
         else: t['miss'] += 1
     tracks = [t for t in tracks if t['miss'] <= HOLD]
+    live = [t for t in tracks if t['miss'] == 0] + [{'s': d[2]} for j, d in enumerate(dets) if j not in used]
+    def stale(t):  # 놓친 트랙: 화면 배율이 바뀌었거나(컷/줌) 그 자리가 빈 배경이면 버림
+        if t['miss'] == 0: return False
+        if any(max(t['s'], l['s']) / max(1, min(t['s'], l['s'])) > 1.8 for l in live): return True
+        x0, y0, r = int(t['cx'] - t['s']/2), int(t['cy'] - t['s']/2), int(t['s'])
+        patch = fr[max(0, y0):y0 + r, max(0, x0):x0 + r]
+        return patch.size == 0 or float(patch.std()) < 6
+    tracks = [t for t in tracks if not stale(t)]
     # 겹친 트랙 정리: 가까운 두 트랙 중 놓친 쪽을 버림
     tracks.sort(key=lambda t: t['miss']); keep = []
     for t in tracks:

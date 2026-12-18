@@ -118,7 +118,8 @@
       // blur: 개인정보 가림 박스 (항상 표시, 좌표는 %)
       const blurs = (p.blur || []).map((b) => `<div class="blurbox" style="left:${b.x}%;top:${b.y}%;width:${b.w}%;height:${b.h}%"></div>`).join('');
       const cap = p.caption ? `<div class="t08-cap" ${fx('rise', p.caption_t ?? 0.6)}>${withHighlight(p.caption, p.highlight, (p.caption_t ?? 0.6) + 0.4)}</div>` : '';
-      return `<div class="layer"><div class="col" style="gap:28px">${macWin(p.title || '', `<div class="t08-view"><div class="t08-zoomwrap">${view}${blurs}${boxes}</div></div>`, 't08-win', fx('rise', 0.1))}${cap}</div></div>`;
+      // 캡션은 창 위에 둔다: 하단은 번인 자막 자리
+      return `<div class="layer t08-layer"><div class="col" style="gap:22px">${cap}${macWin(p.title || '', `<div class="t08-view"><div class="t08-zoomwrap">${view}${blurs}${boxes}</div></div>`, 't08-win', fx('rise', 0.1))}</div></div>`;
     },
     T09(p) {
       const typeStart = 0.5;

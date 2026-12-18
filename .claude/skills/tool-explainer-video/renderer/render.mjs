@@ -118,7 +118,7 @@ for (const [i, s] of sb.scenes.entries()) {
     const vs = s.on_screen.video_start || 0;
     const rate = s.on_screen.video_speed || 1;
     await run('ffmpeg', ['-y', '-loglevel', 'error', '-ss', String(vs), '-i', path.resolve(work, vsrc),
-      '-vf', `setpts=PTS/${rate},fps=${FPS},scale=1500:696:force_original_aspect_ratio=increase,crop=1500:696`,
+      '-vf', `setpts=PTS/${rate},fps=${FPS},scale=1400:700:force_original_aspect_ratio=increase,crop=1400:700`,
       '-t', String(tl.dur + 0.5), '-q:v', '3', path.join(vdir, '%05d.jpg')]);
     vframes = fs.readdirSync(vdir).length;
   }
@@ -195,7 +195,7 @@ fs.writeFileSync(path.join(work, 'subs.srt'), srt);
 
 // 5) 최종: (BGM 덕킹) + 자막 번인
 const fontsdir = path.join(HERE, 'fonts');
-const subsFilter = !srt ? 'null' : `subtitles=${path.join(work, 'subs.srt')}:fontsdir=${fontsdir}:force_style='FontName=Pretendard,Bold=1,FontSize=17,PrimaryColour=&H00FFFFFF,OutlineColour=&H00000000,BorderStyle=3,Outline=1,Shadow=0,BackColour=&H99000000,MarginV=40'`;
+const subsFilter = !srt ? 'null' : `subtitles=${path.join(work, 'subs.srt')}:fontsdir=${fontsdir}:force_style='FontName=Pretendard,Bold=1,FontSize=17,PrimaryColour=&H00FFFFFF,OutlineColour=&H00000000,BorderStyle=3,Outline=1,Shadow=0,BackColour=&H99000000,MarginV=14'`;
 const bgm = ['mp3', 'wav', 'm4a'].map((e) => path.join(work, 'assets', `bgm.${e}`)).find((f) => fs.existsSync(f));
 const BGV = meta.bgm_volume ?? 0.12;          // 나레이션 구간 BGM 크기
 const BOOST = meta.bgm_boost_volume ?? 0.45;  // 챕터 카드(bgm_boost) 구간 크기

@@ -10,7 +10,7 @@
  * actions.json 예:
  * {
  *   "url": "https://example.com",          // 또는 file 경로("demo/app.html")
- *   "viewport": { "width": 1500, "height": 696 },   // T08 창 내부 비율(기본값)
+ *   "viewport": { "width": 1400, "height": 700 },   // T08 창 내부 비율 2:1(기본값)
  *   "storage_state": "auth.json",          // (선택) 로그인 세션
  *   "steps": [
  *     { "wait": 800 },
@@ -52,7 +52,7 @@ if (process.argv[2] === '--login') {
 let [specPath, outPath] = process.argv.slice(2);
 if (!specPath || !outPath) { console.error('usage: node capture.mjs <actions.json> <out.mp4>'); process.exit(1); }
 const spec = JSON.parse(fs.readFileSync(specPath, 'utf8'));
-const vp = spec.viewport || { width: 1500, height: 696 };
+const vp = spec.viewport || { width: 1400, height: 700 };
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'cap-'));
 
 const CURSOR = `(() => { if (document.getElementById('__cur')) return;

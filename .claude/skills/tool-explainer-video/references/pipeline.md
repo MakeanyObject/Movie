@@ -35,14 +35,14 @@ explainer/<YYYYMMDD>-<slug>/
 2. `seek(t)`가 시각 t의 상태를 수학적으로 계산해 적용 → CSS 애니메이션 타이머에 의존하지 않아 프레임이 결정적.
 3. `render.mjs`가 `t = i / 30`마다 `seek` → JPEG 스크린샷 → ffmpeg stdin 파이프로 `scenes/sNN.mp4` 인코딩.
 4. 장면별 오디오 mux → concat → 자막 번인 + loudnorm(-14 LUFS) → `final.mp4`.
-5. T08 화면녹화 영상: `render.mjs`가 영상을 1500×696 JPEG 프레임으로 풀고(`vframes/`) 매 프레임 창 안 `<img>`에 넣는다 → 레드박스·줌·블러가 영상 위에 함께 움직임.
+5. T08 화면녹화 영상: `render.mjs`가 영상을 1400×700 JPEG 프레임으로 풀고(`vframes/`) 매 프레임 창 안 `<img>`에 넣는다 → 레드박스·줌·블러가 영상 위에 함께 움직임.
 6. BGM: `assets/bgm.*` 있으면 볼륨 엔벨로프(기본 0.12, 챕터 0.45 — `meta.bgm_volume`, `meta.bgm_boost_volume`) + 나레이션 사이드체인 덕킹 + 페이드인/아웃.
 7. (미구현) T02 진행자 영상은 아직 자리만 렌더.
 
 ### 화면 녹화 (`capture.mjs`)
 | 항목 | 내용 |
 |---|---|
-| 입력 | `actions.json`: `url`, `viewport`(기본 1500×696 = T08 창 비율), `profile`(로그인 프로필 폴더, 선택), `storage_state`(선택), `steps[]` |
+| 입력 | `actions.json`: `url`, `viewport`(기본 1400×700 = T08 창 비율 2:1), `profile`(로그인 프로필 폴더, 선택), `storage_state`(선택), `steps[]` |
 | 단계 | `wait`, `click`, `hover`, `type`(+`text`,`delay`), `press`, `waitFor`, `scroll`, `eval`, `goto`, `shot`(화면 캡처, `el`로 요소만), 모든 단계에 `note` 가능 |
 | 출력 | `out.mp4` + `out.steps.json`(단계별 시각 초·대상 위치 %) + `shots/*.png` → T08 `boxes`/`zoom` 시각·좌표에 그대로 사용, 캡처는 T08 `image`·T12에 사용 |
 | 로그인 | 사용자 PC에서 `node capture.mjs --login profiles/<툴> <로그인URL>` → 직접 로그인 후 창 닫기 → actions.json에 `"profile": "profiles/<툴>"`. 비밀번호는 Claude에게 주지 않음. 강의 전용 계정 권장. 프로필 폴더는 커밋 금지 |

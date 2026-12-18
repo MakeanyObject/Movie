@@ -25,6 +25,7 @@ explainer/<YYYYMMDD>-<slug>/
 | ⑤ 나레이션 | `generate_audio_batch`(model `seed_audio`, 동시 8개 제한) — 고정 보이스(`ugc/PREFERENCES.md`) | 결과 URL(cloudfront)을 `audio/sNN.wav`로 다운로드. 1줄 약 0.2크레딧 |
 | ⑥ 아이콘/마스코트 | `generate_image` 저가 모델 + `remove_background` | |
 | ⑥ 화면녹화 | `renderer/capture.mjs` (Playwright 녹화 + 가짜 커서) | 화면 캡처(`shot`)·단계 위치 로그 포함. 로그인 서비스는 `--login` 프로필(사용자 PC) 또는 사용자 녹화본. 개인정보는 T08 `blur` |
+| ⑥ 얼굴 가리기 | `renderer/face_mask.py` (OpenCV YuNet) + `assets/characters/` 곰·고양이 스티커 | 실제 인물 얼굴이 보이는 녹화 클립 → `assets/rec_masked/`. 사용자가 다른 캐릭터를 원하면 `make_characters.cjs`의 SVG만 바꾼다. 처리 후 콘택트시트로 누락 확인 |
 | ⑦ 장면 렌더 | HTML 템플릿 + Playwright 프레임 캡처 | 아래 §3 |
 | ⑧ 자막 | `renderer/align.py` (faster-whisper small, CPU) → `align.json` | 텍스트는 대본, 시간은 Whisper. 없으면 글자수 비례 추정. 모델 최초 다운로드 약 460MB(Hugging Face 호스트 허용 필요) |
 | ⑧ 합성 | ffmpeg | 아래 §4 |
